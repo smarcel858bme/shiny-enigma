@@ -2,8 +2,50 @@
 \chapter{\bevezetes}
 %----------------------------------------------------------------------------
 
-A bevezető tartalmazza a diplomaterv-kiírás elemzését, történelmi előzményeit, a feladat indokoltságát (a motiváció leírását), az eddigi megoldásokat, és ennek tükrében a hallgató megoldásának összefoglalását.
 
-A bevezető szokás szerint a diplomaterv felépítésével záródik, azaz annak rövid leírásával, hogy melyik fejezet mivel foglalkozik.
+The thesis focuses on improving clock accuracy during holdover. Instead of replacing existing tools, it works alongside linuxptp, a widely used and proven PTP software suite. Continuing in the direction of my project laboratory work, I have implemented a daemon that receives offset values from ptp4l and uses a Hammerstein–Wiener model to improve accuracy, especially when the connection to the grandmaster clock is lost. The feasibility and performance of the model have already been established in earlier works such as~\cite{…}, but new and useful findings have been made since then, which I will discuss later in the thesis.
 
-The thesis focuses on improving clock accuracy during holdover. Instead of replacing existing tools, it works alongside linuxptp, a widely used and proven PTP software suite. Continuing in the direction of my project laboratory work, I have implemented a daemon that receives offset values from ptp4l and uses a Hammerstein–Wiener model to improve accuracy, especially when the connection to the grandmaster clock is lost. The feasibility and performance of the model have already been established in earlier works such as ~\cite{…}, but new and useful findings have been made since then, which I will discuss later in the thesis.
+\section{Precision Time Protocol}
+First, it is important to know a few things about the Precision Time Protocol, such as the offset calculation, the importance of hardware timestamping. The figure below shows the message exchange between the master and slave. This is important, because these timestamps are what ptp4l uses to determine the offset between the PHC of the network interface and the grandmaster clock's time.
+\begin{figure}[H]
+    \centering
+    \resizebox{0.5\textwidth}{!}{\input{figures/ptp_exchange_tikz.tex}}
+    \caption{Message exchange of PTP (based on~\cite{ieee1588}).}
+    \label{fig:ptp-exchange}
+\end{figure}
+As shown above it is very important to have the $t_1$--$t_4$ timestamps be as close as possible to the time the message arrived or left the NIC, therefore it is very common to see support for hardware timestamping in network cards, for example in the Intel E810 that I have completed all the measurement on throughout the testing. The offset value is determined by the following equation once the slave has all four timestamps. 
+\begin{equation}
+    d = \frac{(t_2 - t_1) + (t_4 - t_3)}{2},
+    \qquad
+    \theta = \frac{(t_2 - t_1) - (t_4 - t_3)}{2}
+    \label{eq:ptp}
+\end{equation}
+
+Once $\theta$ is determined, we can discipline the PHC accordingly, to steer it towards the accurate time of the grandmaster clock. There are multiple controllers used for this purpose, such as PI, Kalman-filter, linreg servo, but in this work, I only focus on the PI controller.
+\section{Linuxptp}
+An implementation of the IEEE 1588 protocol for Linux devices is the \texttt{linuxptp} software bundle, which is widely used, open source and well maintained. The XOD daemon heavily depends on \texttt{ptp4l}, since it gets the offset values through a Unix domain socket (UDS) and applies the frequency correction based on that value in normal operation. This is possible because \texttt{ptp4l} offers a management interface on this socket, which the \texttt{pmc} program of the bundle uses to communicate with it. However, \texttt{linuxptp} is licensed under the GPL, so using any of its code would require XOD to use the same license. To avoid this, I implemented the functions that communicate with \texttt{ptp4l} myself. Nevertheless, the two programs complement each other, and to use XOD it is crucial to understand some parameters of \texttt{ptp4l}, such as the servo. \texttt{ptp4l} can be started with multiple servos, but in this case \texttt{--clock\_servo nullf} is required, since it does not apply any correction to the PHC of the interface it is running on, so XOD is free to control it. Essentially, I used \texttt{ptp4l} as a measurement device, since it already implements all the IEEE 1588 messages. An example of the output of \texttt{ptp4l} is shown below with the \texttt{nullf} servo.
+
+\begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Output of \texttt{ptp4l} running with the \texttt{nullf} servo}, label={lst:ptp4l-nullf}]
+$ sudo ptp4l -m -q --ptp_minor_version 0 -i <interface> --clock_servo nullf
+ptp4l[10303857.586]: master offset         84 s0 freq      +0 path delay        46
+ptp4l[10303858.586]: master offset         98 s0 freq      +0 path delay        46
+ptp4l[10303859.586]: master offset         96 s0 freq      +0 path delay        47
+ptp4l[10303860.586]: master offset        119 s0 freq      +0 path delay        41
+ptp4l[10303861.586]: master offset        134 s0 freq      +0 path delay        40
+ptp4l[10303862.586]: master offset        157 s0 freq      +0 path delay        40
+\end{lstlisting}
+
+As you can see, the frequency correction is +0, but the offset values are available and increasing (only the change matters, not the sign). This means the two clocks are drifting apart from each other, this is the problem time synchronisation is meant to solve. The last thing, that is worth mentioning connected to \texttt{ptp4l} is the \texttt{first\_step\_threshold}, which is the behaviour presented, when the slave's clock is more then 20\,\textmu s away from the grandmaster. In this case instead of steering the frequency, \texttt{ptp4l} steps the clock.
+
+\begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Start-up of \texttt{ptp4l} with the default PI servo}, label={lst:ptp4l-pi}]
+$ sudo ./ptp4l -m -q --ptp_minor_version 0 -i <interface>
+ptp4l[10303837.587]: selected best master clock 0050c2.fffe.d28dfc
+ptp4l[10303837.588]: port 1 (<interface>): LISTENING to UNCALIBRATED on RS_SLAVE
+ptp4l[10303839.585]: master offset     508769 s0 freq   -8024 path delay        76
+ptp4l[10303840.586]: master offset     508715 s1 freq   -8078 path delay        76
+ptp4l[10303841.585]: master offset        -12 s2 freq   -8090 path delay        76
+ptp4l[10303841.585]: port 1 (<interface>): UNCALIBRATED to SLAVE on MASTER_CLOCK_SELECTED
+ptp4l[10303842.585]: master offset         12 s2 freq   -8070 path delay        58
+ptp4l[10303843.585]: master offset         11 s2 freq   -8067 path delay        45
+\end{lstlisting}
+This example shows the stepping of the PHC, starting with an offset of over 508,\textmu s. \texttt{ptp4l} switches from s0 (unlocked) to s1 (jump), steps the clock, then goes to s2 (locked) and continues the control by adjusting the frequency.

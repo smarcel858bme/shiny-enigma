@@ -1,0 +1,39 @@
+% PTP delay request-response message exchange (two-step).
+% Needs \usetikzlibrary{arrows.meta,positioning,calc}.
+\begin{tikzpicture}[
+    font=\small,
+    axis/.style={-{Latex[length=3mm]}, line width=1.4pt, draw=blue!70!black},
+    msg/.style={-{Latex[length=2.5mm]}, thick, draw=blue!70!black},
+    fup/.style={msg, dashed},
+    lab/.style={font=\small, fill=white, inner sep=1.5pt},
+    ts/.style={font=\small},
+]
+    % time axes
+    \def\xm{0}      % master
+    \def\xs{6}      % slave
+    \def\ytop{0}
+    \def\ybot{-8.6}
+    \node[font=\bfseries, align=center] at (\xm,0.7) {Master};
+    \node[font=\bfseries, align=center] at (\xs,0.7) {Slave};
+    \draw[axis] (\xm,\ytop) -- (\xm,\ybot) node[below, font=\footnotesize] {time};
+    \draw[axis] (\xs,\ytop) -- (\xs,\ybot) node[below, font=\footnotesize] {time};
+
+    % Sync: t1 -> t2
+    \draw[msg] (\xm,-0.8) node[left=2pt, ts] {$t_1$} -- node[above, sloped, lab] {Sync} (\xs,-2.0) node[right=2pt, ts] {$t_2$};
+    % Follow_Up (carries t1)
+    \draw[fup] (\xm,-2.4) -- node[above, sloped, lab] {Follow\_Up (carries $t_1$)} (\xs,-3.6);
+    % Delay_Req: t3 -> t4
+    \draw[msg] (\xs,-4.4) node[right=2pt, ts] {$t_3$} -- node[above, sloped, lab] {Delay\_Req} (\xm,-5.6) node[left=2pt, ts] {$t_4$};
+    % Delay_Resp (carries t4)
+    \draw[fup] (\xm,-6.3) -- node[above, sloped, lab] {Delay\_Resp (carries $t_4$)} (\xs,-7.5);
+
+    % timestamps known to the slave
+    \def\xb{9.0}
+    \draw[thick, rounded corners=2pt] (7,-0.15) rectangle (11,-8.55);
+    \node[align=center, font=\small\bfseries] at (\xb,-0.65) {Timestamps\\known to the slave};
+    \node[ts] at (\xb,-2.0) {$t_2$};
+    \node[ts] at (\xb,-3.6) {$t_1, t_2$};
+    \node[ts] at (\xb,-4.4) {$t_1, t_2, t_3$};
+    \node[ts] at (\xb,-7.5) {$t_1, t_2, t_3, t_4$};
+    \node[align=center, font=\footnotesize] at (\xb,-8.0) {offset and delay\\can be calculated};
+\end{tikzpicture}
