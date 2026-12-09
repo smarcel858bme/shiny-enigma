@@ -1,0 +1,56 @@
+% Test system block diagram. Needs \usetikzlibrary{arrows.meta,positioning,calc}.
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm,
+        inner sep=4pt},
+    sw/.style={box, fill=black!4, minimum width=2.3cm},
+    hw/.style={box, fill=blue!6},
+    ext/.style={box, fill=orange!10, minimum width=2.1cm, text width=2.1cm},
+    link/.style={-{Latex[length=2mm]}, thick},
+    dlink/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, thick},
+    phys/.style={-{Latex[length=2mm]}, thick, dashed},
+    lab/.style={font=\scriptsize, align=center, inner sep=2pt},
+    ]
+    % inside the server
+    \node[sw] (ptp4l) at (0,0) {\texttt{ptp4l}\\(\texttt{nullf} servo)};
+    \node[sw] (xod) at (4.0,0) {\textbf{XOD}\\(this thesis)};
+    \node[sw] (script) at (4.0,2.4) {measurement script\\(\texttt{fan\_campaign.sh})};
+    \node[hw, minimum width=6.0cm] (nic) at (2.0,-2.6)
+    {Intel E810 NIC\\PHC driven by a crystal oscillator};
+    \coordinate (fnw) at (-1.5, 3.55);
+    \coordinate (fse) at (5.75, -3.55);
+    \draw[thick, rounded corners=4pt] (fnw) rectangle (fse);
+    \node[anchor=north west, font=\small\bfseries] at (fnw) {Server \texttt{optic4} (Linux)};
+    
+    % network side
+    \node[ext, minimum width=1.9cm, text width=1.9cm] (gm) at (-3.2,0) {PTP\\grandmaster};
+    \node[ext, minimum width=1.9cm, text width=1.9cm] (sw) at (-3.2,-2.6) {Ethernet\\switch};
+    
+    % two independent embedded boards
+    \node[ext] (fan) at (9.0,2.4) {Fan\\controller\\(ESP32, PWM)};
+    \node[ext] (therm) at (9.0,0) {Thermometer\\(Arduino Nano,\\NTCs, SHT31)};
+    
+    % data links (labels beside the lines, not on them)
+    \draw[link] (gm) -- node[lab, right] {PTP} (sw);
+    \draw[dlink] (sw) -- (nic);
+    \draw[dlink] (ptp4l) -- node[lab, right] {timestamps} (ptp4l |- nic.north);
+    \draw[link] (ptp4l) -- node[lab, above] {offset\\(UDS)} (xod);
+    \draw[link] (xod) -- node[lab, left] {\texttt{clock\_adjtime}} (xod |- nic.north);
+    \draw[link] (script) -- node[lab, left] {signals,\\\texttt{-m}, \texttt{-o}} (xod);
+    \draw[dlink] (script.east) -- (fan.west);
+    \draw[dlink] (xod.east) -- (therm.west);
+    % USB labels centred in the gap between the server frame and the boards
+    \path (5.75,0) -- (therm.west) node[midway, lab, above] {USB serial};
+    \path (5.75,2.4) -- (fan.west) node[midway, lab, above] {USB serial};
+    
+    % physical coupling to the oscillator (dashed), labels below the lines
+    \coordinate (ntcA) at (9.0,-3.8);
+    \coordinate (ntcB) at (3.4,-3.8);
+    \draw[phys] (therm.south) -- (ntcA) -- (ntcB) -- (3.4,-3.1);
+    \node[lab, below] at (6.2,-3.8) {NTC glued on the oscillator};
+    \coordinate (airA) at (10.55,2.4);
+    \coordinate (airB) at (10.55,-4.5);
+    \coordinate (airC) at (0.6,-4.5);
+    \draw[phys] (fan.east) -- (airA) -- (airB) -- (airC) -- (0.6,-3.1);
+    \node[lab, below] at (5.6,-4.5) {airflow onto the NIC};
+\end{tikzpicture}
