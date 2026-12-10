@@ -5,7 +5,7 @@ To understand where the cubic polynomial of the model comes from, it is worth lo
 \begin{figure}[H]
     \centering
     \input{figures/crystal_bvd_tikz.tex}
-    \caption{Electrical equivalent circuit of a quartz crystal (Butterworth--Van Dyke model)~\cite{tevesz2026mar, vig2008}.}
+    \caption{Electrical equivalent circuit of a quartz crystal (Butterworth--Van Dyke model)~\cite{tevesz2026mar, vig2008}. The motional branch $R_1$--$L_1$--$C_1$ models the mechanical resonance of the crystal, and $C_0$ is the shunt capacitance of the electrodes and the package.}
     \label{fig:crystal-bvd}
 \end{figure}
 Figure~\ref{fig:crystal-bvd} shows the equivalent circuit: the $R_1$--$L_1$--$C_1$ branch represents the mechanical resonance of the crystal, while $C_0$ is the capacitance of the electrodes and the package. At series resonance, the reactances of $L_1$ and $C_1$ cancel each other (neglecting $R_1$):
@@ -44,21 +44,21 @@ Crystal oscillators are classified by how they handle the temperature dependence
     \caption{Types of crystal oscillators and their typical frequency stability~\cite{zhou2008, vig2008}.}
     \label{tab:osc-types}
     \begin{tabular}{lll}
-        \hline
+        \toprule
         Type & Temperature handling & Typical stability \\
-        \hline
+        \midrule
         XO   & none                                  & $10^{-4}$--$10^{-5}$ \\
         TCXO & analogue or digital compensation      & $10^{-6}$--$10^{-7}$ \\
         MCXO & microprocessor-based compensation     & $10^{-8}$ \\
         OCXO & crystal kept at constant temperature  & $10^{-8}$ \\
-        \hline
+        \bottomrule
     \end{tabular}
 \end{table}
 
 This thesis focuses on a fifth type, the software-defined TCXO (SD-TCXO)~\cite{vozar2022, czettisch2024}. It follows the principle of the TCXO, but instead of an electronic compensation circuit, software adjusts the frequency of the PHC, based on an identified model and the readings of an external temperature sensor.
 
 
-\section{Identification of the Hammerstein--Wiener model}
+\section{Identification of the Hammerstein--Wiener model}\label{sec:hw-ident}
 Plotting the frequency correction as a function of the oscillator temperature reveals the static characteristic of the crystal (Figure~\ref{fig:static-fit}).
 
 \begin{figure}[H]
@@ -77,9 +77,9 @@ Figure~\ref{fig:static-fit} shows that using only a static polynomial is not eno
     \label{fig:wiener}
 \end{figure}
 
-The model was identified with the System Identification app of MATLAB\todo{Ide több magyarázat kell, legalább egy képernyőkép formájában a toolbox ablakáról.}~\cite{matlabsysid}, using the data of an 11.5\,h identification run, in which XOD ran with the model switched off. The input $u$ is the oscillator temperature measured by the NTC (the 20-sample average used by XOD), and the output $y$ is the frequency correction of the PI controller, both sampled every second. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps for the fan, which proved rich enough to identify all model parameters. The first 31\,904 samples (about 8.9\,h) were used for estimation, and the remaining 151 minutes for validation.
+The model presented in this section, \texttt{hw\_2026\_12\_08}, was identified with the System Identification app of MATLAB\todo{Ide több magyarázat kell, legalább egy képernyőkép formájában a toolbox ablakáról.}~\cite{matlabsysid}, using the data of an 11.5\,h identification run, in which XOD ran with the model switched off. The input $u$ is the oscillator temperature measured by the NTC (the 20-sample average used by XOD), and the output $y$ is the frequency correction of the PI controller, both sampled every second. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps for the fan, which proved rich enough to identify all model parameters. The first 31\,904 samples (about 8.9\,h) were used for estimation, and the remaining 151 minutes for validation.
 
-Figure~\ref{fig:sysid} shows the settings of the estimation. Since there is no input nonlinearity, the structure is a Wiener model. The linear block has $n_b = 2$ numerator and $n_f = 3$ denominator coefficients and an input delay of $n_k = 1$ sample (Figure~\ref{fig:sysid-linear}); the app denotes the denominator coefficients by $a_i$, which correspond to $f_i$ in Equation~\ref{eq:g-identified}. The output nonlinearity is a third-degree polynomial (Figure~\ref{fig:sysid-output}). The estimation started from zero initial conditions with the automatic search method (Figure~\ref{fig:sysid-options}) and converged in 27 iterations (Figure~\ref{fig:sysid-progress}). The quality of the model is measured by the normalised fit used by the app:
+Figure~\ref{fig:sysid} shows the settings of the estimation. The input nonlinearity is set to none, as the structure is a Wiener model. The linear block has $n_b = 2$ numerator and $n_f = 3$ denominator coefficients and an input delay of $n_k = 1$ sample (Figure~\ref{fig:sysid-linear}); the app denotes the denominator coefficients by $a_i$, which correspond to $f_i$ in Equation~\ref{eq:g-identified}. The output nonlinearity is a third-degree polynomial (Figure~\ref{fig:sysid-output}). The estimation started from zero initial conditions with the automatic search method (Figure~\ref{fig:sysid-options}) and converged in 27 iterations (Figure~\ref{fig:sysid-progress}). The quality of the model is measured by the normalised fit used by the app:
 \begin{equation}
     \mathrm{fit} = 100\,\% \cdot \left(1 - \dfrac{\lVert y - \hat{y} \rVert}{\lVert y - \bar{y} \rVert}\right)
     \label{eq:fit}
@@ -132,24 +132,53 @@ The identified linear block is:
     {1 - 0.997482\,q^{-1} + 0.168796\,q^{-2} - 0.169848\,q^{-3}}
     \label{eq:g-identified}
 \end{equation}
-where $q^{-1}$ is the backward shift operator (a delay of one sample, 1\,s). Its DC gain is $0.87$, and one pole and one zero are very close to each other ($0.998748$ and $0.998725$), so they almost cancel. Therefore, $G(q)$ acts almost as a unit delay. The thermal lag of about 8--10\,s between the NTC and the crystal is mainly compensated by the 20-sample averaging of the temperature in XOD, which has a group delay of about 9.5\,s. As a consequence, the identified model is roughly equivalent to a static cubic polynomial.
+where $q^{-1}$ is the backward shift operator (a delay of one sample, 1\,s), and the identified output polynomial (rounded) is
+\begin{equation}
+    y = 4418.9 - 882.25\,x + 37.134\,x^2 - 0.36139\,x^3 \quad [\mathrm{ppb}],
+    \label{eq:p-identified}
+\end{equation}
+where $x$ is the output of the linear block. The DC gain of $G(q)$ is $0.87$, and one pole and one zero are very close to each other ($0.998748$ and $0.998725$), so they almost cancel. Therefore, $G(q)$ acts almost as a unit delay. This can be explained by the placement of the sensor: the NTC on the outside of the package reacts to the airflow faster than the crystal inside, which follows it with a lag of about 8--10\,s. The 20-sample moving average of the temperature in XOD does not remove this lag, but delays the NTC signal by about 9.5\,s (its group delay), which is close to the lag of the crystal. After the averaging, the NTC temperature and the crystal temperature are therefore nearly in phase, and the linear block has little dynamics left to model. As a consequence, the identified model is roughly equivalent to a static cubic polynomial.
 
-To check this, a reduced model without the cancelling pole--zero pair ($n_b = 1$, $n_f = 2$) was also identified. Table~\ref{tab:model-compare} compares the models offline on the validation data, using the time error after 1200\,s of holdover, started every 120\,s (66 starts).
+To check this, a reduced model without the cancelling pole--zero pair ($n_b = 1$, $n_f = 2$) was also identified, and a static cubic polynomial was fitted with least squares on the same estimation data. Table~\ref{tab:model-compare} compares the models offline on the validation data, using the time error after 1200\,s of holdover, started every 120\,s (66 starts).
 
 \begin{table}[H]
     \centering
-    \caption{Offline comparison of the models on the validation data.}
+    \caption{Offline comparison of the models on the validation data of the 7~December identification run. The fit of the two new Wiener models is reported by the app; the other fit values were calculated with Equation~\ref{eq:fit} on the same data.}
     \label{tab:model-compare}
     \begin{tabular}{lccc}
-        \hline
+        \toprule
         Model & Fit & Holdover RMS & Holdover max \\
-        \hline
-        Frozen correction                         & --       & 2105\,\textmu s & 3669\,\textmu s \\
-        Wiener, $n_b = 2$, $n_f = 3$              & 97.6\,\% & 54.9\,\textmu s & 157\,\textmu s \\
-        Wiener, $n_b = 1$, $n_f = 2$              & 97.4\,\% & 62.1\,\textmu s & 144\,\textmu s \\
-        Static cubic polynomial (least squares)   & --       & 44.7\,\textmu s & 134\,\textmu s \\
-        \hline
+        \midrule
+        Frozen correction                                          & --       & 2105\,\textmu s & 3669\,\textmu s \\
+        Wiener, $n_b = 2$, $n_f = 3$ (\texttt{hw\_2026\_12\_08})   & 97.6\,\% & 54.9\,\textmu s & 157\,\textmu s \\
+        Wiener, $n_b = 1$, $n_f = 2$                               & 97.4\,\% & 62.1\,\textmu s & 144\,\textmu s \\
+        Static cubic polynomial (least squares)                    & 98.1\,\% & 45.2\,\textmu s & 139\,\textmu s \\
+        Wiener, $n_b = 2$, $n_f = 3$ (\texttt{hw\_2026\_10\_01})   & 83.0\,\% & 60.2\,\textmu s & 137\,\textmu s \\
+        \bottomrule
     \end{tabular}
 \end{table}
 
-The two Wiener models perform similarly, and the static cubic polynomial is even slightly better, which confirms that the thermal lag is mainly handled by the input averaging in XOD.
+The two new Wiener models perform similarly, and the static cubic polynomial is even slightly better, which confirms that the input averaging in XOD already aligns the NTC temperature with the crystal temperature.
+
+The measurement campaigns of Chapter~\ref{ch:results} were run before this identification, with the model \texttt{hw\_2026\_10\_01}. It has the same structure and was identified on 1~October from an earlier identification measurement. Its coefficients are listed in Table~\ref{tab:model-coef} together with those of \texttt{hw\_2026\_12\_08}. On the December validation data, the October model has a fit of only 83.0\,\%, because the constant frequency offset of the oscillator changed by about 340\,ppb between the two identifications; without this constant offset, its fit would be 97.6\,\%. Its holdover error is nevertheless close to that of the new models (Table~\ref{tab:model-compare}), because in holdover only the change of the model output matters, while the constant part is contained in the average of the PI output (Section~\ref{sec:spec-control}). Since the comparison was made after the campaigns, the measurements in Chapter~\ref{ch:results} still use the October Wiener model; switching to a simpler model is discussed in Section~\ref{sec:concl-future}.
+
+\begin{table}[H]
+    \centering
+    \caption{Coefficients of the two Wiener models ($n_b = 2$, $n_f = 3$, $n_k = 1$, cubic output polynomial), in the form of Equations~\ref{eq:g-identified} and~\ref{eq:p-identified}: $b_i$ and $f_j$ belong to the linear block ($b_0 = 0$, $f_0 = 1$), and $p_i$ to the output polynomial. The values are rounded.}
+    \label{tab:model-coef}
+    \begin{tabular}{lrr}
+        \toprule
+        Coefficient & \texttt{hw\_2026\_10\_01} & \texttt{hw\_2026\_12\_08} \\
+        \midrule
+        $b_1$ & $1$ & $1$ \\
+        $b_2$ & $-0.999788$ & $-0.998725$ \\
+        $f_1$ & $-1.00021$ & $-0.997482$ \\
+        $f_2$ & $0.147743$ & $0.168796$ \\
+        $f_3$ & $-0.147293$ & $-0.169848$ \\
+        $p_0$ & $3658.03$ & $4418.9$ \\
+        $p_1$ & $-835.538$ & $-882.25$ \\
+        $p_2$ & $35.7514$ & $37.134$ \\
+        $p_3$ & $-0.349134$ & $-0.36139$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}

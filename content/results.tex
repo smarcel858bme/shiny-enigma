@@ -31,8 +31,19 @@ same run as
     e_\mathrm{model}(t) = e_\mathrm{frozen}(t) + \int_{t_0}^{t} \bigl(m(\tau) - m(t_0)\bigr)\,\mathrm{d}\tau,
     \label{eq:counterfactual}
 \end{equation}
-where $t_0$ is the start of holdover\todo{Ide több magyarázat kell, szerintem értem, hogy mit szeretnél mondani, de ebbe megint benne volt, hogy tudom, hogy kb. mit kellene látnom.}. The offline comparison of the models in
-Table~\ref{tab:model-compare} was calculated in the same way.
+where $t_0$ is the start of holdover\todo{Ide több magyarázat kell, szerintem értem, hogy mit szeretnél mondani, de ebbe megint benne volt, hogy tudom, hogy kb. mit kellene látnom.}. In frozen holdover, the PHC runs
+with the constant frequency correction $\bar{f}_\mathrm{PI}$, and
+$e_\mathrm{frozen}(t)$ is the time error measured by \texttt{ptp4l}. With the
+model on, the frequency correction would also follow the model output $m(t)$.
+Only its change since the start of holdover, $m(\tau) - m(t_0)$, counts,
+because a model-compensated holdover starts from an average that was collected
+with the model running, so it already contains $m(t_0)$. A frequency
+correction of 1\,ppb shifts the clock by 1\,ns every second, so integrating
+this change over time gives the additional time error caused by the model.
+This way, a model can be evaluated on a run that was measured without it, and
+different models can be compared on exactly the same temperature history. The
+offline comparison of the models in Table~\ref{tab:model-compare} was
+calculated in the same way.
 
 To run multi-hour campaigns without manual supervision, I wrote a measurement
 script, \texttt{fan\_campaign.sh}. In one automated measurement run, the
@@ -45,7 +56,7 @@ script:
     stays within 0.3\,\textdegree C over 300\,s, which takes 600--2700\,s);
     \item sends \texttt{SIGUSR1} and checks in the CSV file after 2.5\,s that
     XOD has switched to forced holdover;
-    \item runs the fan excitation profile starting 60\,s after the switch;
+    \item runs the fan excitation profile starting 60\,s after the switch to holdover;
     \item keeps XOD in holdover for 1200\,s;
     \item stops XOD with \texttt{SIGTERM}.
 \end{enumerate}
@@ -95,7 +106,8 @@ come from the two campaigns with the final implementation. All measurements
 were carried out on the test system described in Section~\ref{sec:testsystem},
 with \texttt{ptp4l} started as in Listing~\ref{lst:ptp4l-nullf}. The campaigns
 used the model \texttt{hw\_2026\_10\_01}, identified in October with the same
-structure as the model in Section~\ref{sec:hw-ident}.
+structure as the model in Section~\ref{sec:hw-ident}; the two models are
+compared there (Tables~\ref{tab:model-compare} and~\ref{tab:model-coef}).
 
 \begin{table}[H]
     \centering
@@ -168,8 +180,8 @@ With the model active, none of the 20 runs reached 100\,\textmu s during the
 
 \begin{table}[H]
     \centering
-    \caption{Median time from holdover start to \hl{exceeding??} 100\,\textmu s
-        and 1\,ms across all 40 runs of both campaigns (5 runs per case)}\label{tab:holdover-thresh}
+    \caption{Median time from the start of holdover \hl{until the time error first exceeds} 100\,\textmu s
+        and 1\,ms, across all 40 runs of both campaigns (5 runs per case)}\label{tab:holdover-thresh}
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{l r r L}
         \toprule
@@ -199,7 +211,7 @@ Figure~\ref{fig:holdover-sigma}, the remaining error has two parts:
 One \texttt{warm30} run with the model ended at $-94$\,\textmu s, while the
 other four ended between $+17$ and $+38$\,\textmu s. This was the only model
 \texttt{warm30} run started directly after a \texttt{cool80} run. Before the
-switch, the PI controller added only 212\,ppb on top of the model, compared to
+switch to holdover, the PI controller added only 212\,ppb on top of the model, compared to
 352--386\,ppb in the other four runs, so the oscillator was about 150\,ppb away
 from its usual frequency, although $T_\mathrm{osc}$ had already settled. This
 behaviour is consistent with thermal hysteresis in quartz
@@ -218,7 +230,7 @@ parameters for the 4~December campaign.
 
 \begin{table}[H]
     \centering
-    \caption{Operating parameters of XOD in the 4~December campaign}\label{tab:operating}
+    \caption{Operating parameters of XOD in the 4~December campaign (p99: 99th percentile)}\label{tab:operating}
     \input{figures/tab_operating}
 \end{table}
 
@@ -228,9 +240,12 @@ frozen mode. The two very slow locks (138\,s and 160\,s) occurred in frozen
 runs started right after a \texttt{cool80} run, when $T_\mathrm{osc}$ was at
 35\,\textdegree C and warming at roughly 4\,\textdegree C/min. At that
 temperature, the oscillator frequency ramps at about 25\,ppb/s. With the PI
-controller of Section~\ref{sec:spec-control}, a frequency ramp $r$ leaves a
-steady offset of $x = r/k_i \approx 83$\,ns (measured $-86$ to $-93$\,ns),
-which lies outside the $\pm 50$\,ns lock window. Therefore, the frozen runs
+controller of Section~\ref{sec:spec-control}, a frequency ramp leaves a
+constant offset: to follow a ramp of $r$\,ppb/s, the PI output has to grow by
+$r$ every second, so in steady state the integral term of
+Equation~\ref{eq:pi} has to grow by $k_i\,e(k) = r$ in every step. This is only
+possible with a constant error $|e| = |x| = r/k_i \approx 25/0.3 \approx 83$\,ns
+(measured $-86$ to $-93$\,ns), which lies outside the $\pm 50$\,ns lock window. Therefore, the frozen runs
 could only lock once the warming slowed below 15\,ppb/s. Under the same
 conditions, the model-compensated run in Figure~\ref{fig:lock-transient} locked
 after 18\,s: its offset decayed towards zero instead of staying near
@@ -277,9 +292,9 @@ included.
     \label{fig:latency-ccdf}
 \end{figure}
 
-The 1\,Hz timer had a mean tick \hl{lateness??} of 109\,\textmu s (p99
-166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out of
-33\,851 ticks. Across all runs, XOD used 0.050--0.066\,\% of one CPU core and
+The 1\,Hz timer woke XOD up on average \hl{109\,\textmu s after its scheduled
+    time} (p99 166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out
+of 33\,851 ticks. Across all runs, XOD used 0.050--0.066\,\% of one CPU core and
 2.3--2.4\,MB of resident memory, satisfying requirement~N4.
 
 \section{Threats to validity}\label{sec:res-threats}
@@ -345,14 +360,14 @@ Section~\ref{sec:spec-req}.
         \midrule
         F1 & met & LOCKED offset RMS 5.8--6.9\,ns with \texttt{ptp4l} on \texttt{nullf} (Section~\ref{sec:res-ops}) \\ \addlinespace
         F2 & met & lock in 8--160\,s in all runs, no lock loss in the 11.5\,h identification run; \texttt{test\_fsm} \\ \addlinespace
-        F3 & partly & automatic holdover checked only by \texttt{test\_fsm} and the UPPAAL model (Section~\ref{sec:uppaal}), not in a real outage; the missing-average case found by UPPAAL is fixed in the model, but not yet in the code \\ \addlinespace
+        F3 & partly & automatic holdover checked only by \texttt{test\_fsm} and the UPPAAL model (Section~\ref{sec:uppaal}), not in a real outage; the missing-average case found by UPPAAL is fixed in the model and in the code \\ \addlinespace
         F4 & met & model step every second also while locked; faster locking with the model (Figure~\ref{fig:lock-transient}) \\ \addlinespace
         F5 & met & model loaded from a \texttt{key = value} file; \texttt{test\_modelfile} \\ \addlinespace
         F6 & met & 40 automated runs and the identification run with CSV log, forced holdover, and \texttt{-m}/\texttt{-o} (Section~\ref{sec:meas-method}) \\ \addlinespace
         F7 & met & every run stopped with \texttt{SIGTERM} without errors \\ \addlinespace
         N1 & met & no \texttt{linuxptp} code; to be published under the MIT licence (Section~\ref{sec:impl-pub}) \\ \addlinespace
         N2 & met & single thread, \texttt{signalfd} instead of signal handlers (Section~\ref{sec:spec-loop}) \\ \addlinespace
-        N3 & met & 0 missed ticks of 33\,851, tick lateness max 188\,\textmu s, ticks continued without PTP samples \\ \addlinespace
+        N3 & met & 0 missed ticks of 33\,851, tick delay max 188\,\textmu s, ticks continued without PTP samples \\ \addlinespace
         N4 & met & CPU 0.050--0.066\,\%, memory 2.3--2.4\,MB \\ \addlinespace
         N5 & by design & sensor and model behind separate modules (Section~\ref{sec:impl-mod}); not tested with another sensor \\
         \bottomrule

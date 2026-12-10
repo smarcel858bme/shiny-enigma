@@ -1,6 +1,6 @@
 \chapter{XOD}\label{ch:xod}
 
-This chapter describes the oscillator daemon (XOD): the requirements it has to
+This chapter describes the Crystal Oscillator Daemon (XOD): the requirements it has to
 meet (Section~\ref{sec:spec-req}), the state machine
 (Section~\ref{sec:spec-fsm}), the control law (Section~\ref{sec:spec-control}),
 the event loop (Section~\ref{sec:spec-loop}), the external interfaces
@@ -41,7 +41,7 @@ non-functional ones in Table~\ref{tab:req-n}.
         \toprule
         ID & Requirement & Rationale \\
         \midrule
-        N1 & XOD shall not contain code from linuxptp (\texttt{ptp4l}, \texttt{pmc}); the management messages to \texttt{ptp4l} shall be encoded by XOD itself. & GPL code would make XOD a derivative work bound to the GPL. Without it XOD can be published under a permissive licence, like flexPTP~\cite{wiesner_flexptp}, so it can be reused and modified without licence restrictions. \\ \addlinespace
+        N1 & XOD shall not contain code from \texttt{linuxptp} (\texttt{ptp4l}, \texttt{pmc}); the management messages to \texttt{ptp4l} shall be encoded by XOD itself. & GPL code would make XOD a derivative work bound to the GPL. Without it XOD can be published under a permissive licence, like flexPTP~\cite{wiesner_flexptp}, so it can be reused and modified without licence restrictions. \\ \addlinespace
         N2 & XOD shall run in a single thread, without locks and without asynchronous signal handlers. & With one thread there are no race conditions, and the behaviour is deterministic, so it is easy to test. Signals arrive as data on a file descriptor, so no code runs in an asynchronous signal context. \\ \addlinespace
         N3 & XOD shall do its periodic work (temperature reading, model step, holdover frequency, logging) at 1\,Hz, independently of the PTP traffic. & In holdover \texttt{ptp4l} delivers no offsets, but the frequency still has to follow the temperature; this time-driven operation is the reason for a separate daemon~\cite{kovacshazy2026sdo}. \\ \addlinespace
         N4 & XOD shall use negligible CPU time and memory. & XOD runs on a server next to its useful load, which it must not disturb. \\ \addlinespace
@@ -65,12 +65,12 @@ The state machine of XOD has three states (Figure~\ref{fig:spec-fsm}). ACQUIRE
 and LOCKED follow from F2, which requires XOD to distinguish acquisition from
 locked operation; the third state, HOLDOVER, is the most important one and
 follows from F3. The state machine reacts to two events, a PTP sample and the
-1\,Hz tick; forced holdover is switched by signals.
+1\,Hz tick; forced holdover is switched by signals. In the figure and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
 
 \begin{figure}[H]
     \centering
     \input{figures/fsm_tikz.tex}
-    \caption{State diagram of XOD}
+    \caption{State diagram of XOD. Inside each state, the frequency correction $f$ written to the PHC is shown; the edges show the events and conditions of the transitions.}
     \label{fig:spec-fsm}
 \end{figure}\todo{Szép ábra ismét! :) Adj magyarázatot az egyes változókhoz, később pl.: $m$-et, $u_\mathrm{PI}$-t úgy használod, hogy nincs bevezetve, hogy mit is jelentenek.}
 
@@ -100,7 +100,8 @@ The transitions are listed in Table~\ref{tab:spec-fsm}.
         ACQUIRE & 3 consecutive samples with $|x| < 50$\,ns & LOCKED & -- \\ \addlinespace
         LOCKED & sample, $|x| \le 1$\,\textmu s & LOCKED & $f = u_\mathrm{PI} + m$; update $\bar f_\mathrm{PI}$ \\ \addlinespace
         LOCKED & sample, $|x| > 1$\,\textmu s & ACQUIRE & reset the counter \\ \addlinespace
-        LOCKED & tick, no sample for 3\,s & HOLDOVER & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
+        LOCKED & tick, no sample for 3\,s, $\bar f_\mathrm{PI}$ ready & HOLDOVER & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
+        LOCKED & tick, no sample for 3\,s, $\bar f_\mathrm{PI}$ not ready & ACQUIRE & keep the last correction \\ \addlinespace
         LOCKED & SIGUSR1, $\bar f_\mathrm{PI}$ ready & HOLDOVER (forced) & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
         HOLDOVER & tick & HOLDOVER & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
         HOLDOVER & sample, not forced & ACQUIRE & -- \\ \addlinespace
@@ -132,9 +133,10 @@ The thresholds of the state machine were chosen as follows:
     \item[$\ge 50$ samples] The model has a constant error, which can be
     compensated by averaging the output of the PI controller. If the number of
     samples is below 50 ($\approx 1/\alpha$), the average is not ready, and
-    forced holdover cannot start. For automatic holdover, the same condition is
-    missing in the measured version; this was found with UPPAAL
-    (Section~\ref{sec:uppaal}).
+    forced holdover cannot start. For automatic holdover, this condition was
+    missing in the measured version; it was found with UPPAAL
+    (Section~\ref{sec:uppaal}) and has since been added to the code: without a
+    ready average, XOD returns to ACQUIRE and keeps the last correction.
 \end{description}
 
 Additionally, a forced holdover mechanism has been added to make the evaluation
@@ -174,7 +176,7 @@ where $\bar{f}_\mathrm{PI}$ is an exponential average of the PI output, updated
 only in LOCKED:
 \begin{equation}
     \bar{f}(k) = \bar{f}(k-1) + \alpha \cdot \left(u_\mathrm{PI}(k) - \bar{f}(k-1)\right),
-    \qquad \alpha = \frac{2}{101}
+    \qquad \alpha = \dfrac{2}{101}
     \label{eq:ema}
 \end{equation}
 Since the average is collected while locked, it contains the constant errors of
@@ -185,11 +187,7 @@ frequency. The average starts from the first PI output value.
 
 The event loop follows the N2 and N3 requirements listed above: it shall run in
 a single thread, without locks and asynchronous signal handlers, and do its
-periodic work independently of the PTP traffic. Therefore it makes the most
-sense to wait for all inputs with a single blocking call. I have decided to use
-\texttt{epoll}~\cite{epoll7}, because it is the most modern and recommended
-interface on Linux, and \texttt{timerfd}~\cite{timerfd2} and
-\texttt{signalfd}~\cite{signalfd2} fit into the same pattern. This way the
+periodic work independently of the PTP traffic. Therefore, XOD waits for all inputs with a single blocking call. For this, \texttt{epoll}~\cite{epoll7}, the standard I/O event notification interface of Linux, was chosen, because \texttt{timerfd}~\cite{timerfd2} and \texttt{signalfd}~\cite{signalfd2} fit into the same pattern. This way the
 program only wakes up when something is available on one or more of the file
 descriptors, executes the tasks in order, then goes back to sleep. This keeps
 the resource consumption low, fulfilling the N4 requirement as well.
@@ -218,17 +216,16 @@ Figure~\ref{fig:spec-loop}. A signal is handled either by shutting down on
 SIGINT or SIGTERM, or by moving into and out of forced holdover for measuring
 the holdover. The timer keeps the 1\,Hz tick alive, but also keeps track of the
 time passed since starting the daemon with the number of expirations, so a late
-tick is not lost. It is important, because the timer also handles the
+tick is not lost. This matters because the timer also handles the
 \texttt{ptp4l} subscription, the CSV logging, the sensor reads and the
 averaging. \texttt{ptp4l} is where XOD gets the offset values from; during the
-LOCKED and ACQUIRE states this drives the frequency correction. It is important
-to mention that a sensor read takes about 50\,ms, and a PTP sample arriving
+LOCKED and ACQUIRE states this drives the frequency correction. Note that a sensor read takes about 50\,ms, and a PTP sample arriving
 during that time has to wait. This has no noticeable effect on the control, but
 it could be improved with non-blocking sensor reads.
 \begin{figure}[H]
     \centering
     \input{figures/loop_tikz.tex}
-    \caption{Event loop of XOD}
+    \caption{Event loop of XOD. A single \texttt{epoll\_wait()} call waits for three file descriptors: the 1\,Hz timer drives the periodic work, the \texttt{signalfd} delivers the signals of the operator, and the UDS socket delivers the offsets from \texttt{ptp4l}.}
     \label{fig:spec-loop}
 \end{figure}
 
@@ -287,9 +284,9 @@ gives an overview of these interfaces.
     temperature and humidity from the SHT31 sensor. Each 10-bit ADC code is
     converted to temperature with the $B$ equation~\cite{ipari_iranyitas}:
     \begin{equation}
-        R_\mathrm{NTC} = R_\mathrm{div}\,\frac{\mathrm{code}}{1023 - \mathrm{code}},
+        R_\mathrm{NTC} = R_\mathrm{div}\,\dfrac{\mathrm{code}}{1023 - \mathrm{code}},
         \qquad
-        \frac{1}{T} = \frac{1}{T_0} + \frac{1}{B}\ln\!\left(\frac{R_\mathrm{NTC}}{R_{25}}\right)
+        \dfrac{1}{T} = \dfrac{1}{T_0} + \dfrac{1}{B}\ln\!\left(\dfrac{R_\mathrm{NTC}}{R_{25}}\right)
         \label{eq:ntc}
     \end{equation}
     where $R_\mathrm{div} = 6.19\,\text{k\textohm}$,
@@ -372,7 +369,7 @@ pure C without sockets, this makes the whole control logic easy to unit-test.
 The serial communication (\texttt{sensor.c}), the NTC temperature conversion
 (\texttt{lin\_temp.c}), and the moving average (\texttt{movavg.c}) were taken
 from my previous project laboratory work, as they were already tested with the
-same thermometer board. Because of the module split\todo{\textit{modular structure/modular architecture etc.}}, using a different
+same thermometer board. Because of the modular structure\todo{\textit{modular structure/modular architecture etc.}}, using a different
 sensor later only requires replacing \texttt{sensor.c} and
 \texttt{lin\_temp.c}, while using a different oscillator only needs a new model
 file.
@@ -382,8 +379,8 @@ file.
 Since XOD runs as a background daemon, errors are handled differently depending
 on whether they happen during start-up or in the main loop:
 \begin{description}
-    \item[Start-up errors] If\todo{\textit{(up)on/during the process of opening.../in the progress of opening...}} opening the PHC, binding the UDS socket,
-    connecting to the temperature sensor, or parsing the model file fails, XOD
+    \item[Start-up errors] If\todo{\textit{(up)on/during the process of opening.../in the progress of opening...}} an error occurs while opening the PHC, binding the
+    UDS socket, connecting to the temperature sensor, or parsing the model file, XOD
     logs an error message to \texttt{stderr}, closes what was already opened,
     and exits with a non-zero status. Running without a valid clock or model
     would make the measurements useless.
@@ -432,7 +429,8 @@ formal verification of the state machine.
         \item \texttt{test\_modelfile}: valid model files, missing keys, and
         type errors (41 checks);
         \item \texttt{test\_fsm}: state transitions, lock and unlock
-        thresholds, and forced holdover (66 checks);
+        thresholds, forced holdover, and the loss of samples before the average
+        is ready (71 checks);
         \item \texttt{test\_ptp\_msg}: encoding and decoding of PTPv2
         management messages (33 checks);
         \item \texttt{test\_movavg}: 20-sample moving average of
@@ -467,7 +465,7 @@ because the XOD binary had not been rebuilt after a change; since then,
 \texttt{-o} and \texttt{-m} options.
 
 \subsection{Formal verification of the state machine}\label{sec:uppaal}
-Verifying the state machine of XOD by testing alone is difficult because of the rare occurrence of holdover, therefore I modelled it with timed automata in UPPAAL~\cite{behrmann2004uppaal} and checked its properties with model checking. This shows that, for every possible order of events, the abstracted state machine cannot reach the unwanted states described by the queries. For this to work, I had to model not just XOD, but also \texttt{ptp4l}, the 1\,Hz timer, and the operator, who sends the signals. Once these were done, I designed nine queries to check the reaction of the daemon to the possible situations. One of the queries (Q3) revealed an actual error; its shortest counterexample is shown in Figure~\ref{fig:q3-trace}.
+Verifying the state machine of XOD by testing alone is difficult because of the rare occurrence of holdover, therefore I modelled it with timed automata in UPPAAL~\cite{behrmann2004uppaal} and checked its properties with model checking. This shows that, for every possible order of events, the abstracted state machine cannot reach the unwanted states described by the queries. For this to work, I had to model not just XOD, but also \texttt{ptp4l}, the 1\,Hz timer, and the operator, who sends the signals. The model therefore consists of four timed automata. The \emph{Timer} sends a \texttt{tick} every second (clock $t$). \emph{Ptp4l} sends at most one sample per second (clock $s$, the time since the last sample) and can stop sending samples at any time, which models an outage. The \emph{Operator} can send SIGUSR1 or SIGUSR2 at most once per second (clock $o$). \emph{XodFsm} has the three states of Figure~\ref{fig:spec-fsm}. The offset of a sample is abstracted into four classes by the thresholds of the state machine: below 50\,ns, 50\,ns--1\,\textmu s, 1--20\,\textmu s and above 20\,\textmu s. The PI controller and the model are not part of the abstraction, because they do not influence the transitions; only the counters of good samples, of the seconds without a sample, and of the averaged samples ($n$, saturated at 50) are kept, so the state space is finite. Once these were done, I designed nine queries to check the reaction of the daemon to the possible situations. In the query language of UPPAAL, \texttt{A[]}~$\varphi$ requires $\varphi$ to hold in every reachable state, and \texttt{E<>}~$\varphi$ requires at least one reachable state in which $\varphi$ holds. One of the queries (Q3) revealed an actual error; its shortest counterexample is shown in Figure~\ref{fig:q3-trace}.
 
 \begin{figure}[H]
     \centering
@@ -475,31 +473,33 @@ Verifying the state machine of XOD by testing alone is difficult because of the 
     \caption{Shortest counterexample of Q3 found by UPPAAL: automatic holdover starts before the average of the PI output is ready.}
     \label{fig:q3-trace}
 \end{figure}
-The example shows that if the PTP samples are lost right after the first three good samples, holdover can start with an average that is not ready yet. In this case, the frequency set in holdover (Equation~\ref{eq:control}) does not contain the actual frequency offset of the oscillator. This can only occur in the first 50\,s of locked operation after start-up. The proposed fix is that XOD returns to ACQUIRE instead and keeps the last correction. I added this fix to the model, and with it all nine queries are satisfied. Table~\ref{tab:uppaal} lists the queries and their results for the original and the fixed state machine. The error does not affect the measurement results in Chapter~\ref{ch:results}, because all measurements used forced holdover, which can only start with a ready average (Q2).
+The example shows that if the PTP samples are lost right after the first three good samples, holdover can start with an average that is not ready yet. In this case, the frequency set in holdover (Equation~\ref{eq:control}) does not contain the actual frequency offset of the oscillator. This can only occur in the first 50\,s of locked operation after start-up. The proposed fix is that XOD returns to ACQUIRE instead and keeps the last correction. I added this fix to the model, and with it all nine queries are satisfied. The fix was also implemented in \texttt{fsm.c}, together with a unit test that reproduces the counterexample. Table~\ref{tab:uppaal} lists the queries and their results for the original and the fixed state machine. The error does not affect the measurement results in Chapter~\ref{ch:results}, because all measurements used forced holdover, which can only start with a ready average (Q2).
 
 \begin{table}[H]
     \centering
-    \caption{Properties verified with UPPAAL on the model of the XOD state machine.}
+    \caption{Properties verified with UPPAAL on the model of the XOD state machine, with their formulas in the query language of UPPAAL ($N_\mathrm{ready} = 50$, $L = 3$\,s, $S = 3$ samples).}
     \label{tab:uppaal}
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{l L c c}
+    \begin{tabularx}{\textwidth}{l L L c c}
         \toprule
-        & Property & Original & Fixed \\
+        & Property & Formula & Original & Fixed \\
         \midrule
-        Q1 & no deadlock & \checkmark & \checkmark \\
-        Q2 & forced holdover only with a ready average & \checkmark & \checkmark \\
-        Q3 & every holdover has a ready average & $\times$ & \checkmark \\
-        Q4 & XOD is never LOCKED more than 3\,s after the last sample & \checkmark & \checkmark \\
-        Q5 & three good samples always end ACQUIRE & \checkmark & \checkmark \\
-        Q6 & the forced flag only exists in HOLDOVER & \checkmark & \checkmark \\
-        Q7--Q9 & LOCKED, forced and automatic holdover are reachable & \checkmark & \checkmark \\
+        Q1 & no deadlock & \texttt{\small A[] not deadlock} & \checkmark & \checkmark \\
+        Q2 & forced holdover only with a ready average & \texttt{\small A[] (HOLDOVER \&\& forced) imply n >= $N_\mathrm{ready}$} & \checkmark & \checkmark \\
+        Q3 & every holdover has a ready average & \texttt{\small A[] HOLDOVER imply n >= $N_\mathrm{ready}$} & $\times$ & \checkmark \\
+        Q4 & XOD is never LOCKED more than 3\,s after the last sample & \texttt{\small A[] not (LOCKED \&\& s > $L$)} & \checkmark & \checkmark \\
+        Q5 & three good samples always end ACQUIRE & \texttt{\small A[] ACQUIRE imply good < $S$} & \checkmark & \checkmark \\
+        Q6 & the forced flag only exists in HOLDOVER & \texttt{\small A[] forced imply HOLDOVER} & \checkmark & \checkmark \\
+        Q7 & LOCKED is reachable & \texttt{\small E<> LOCKED} & \checkmark & \checkmark \\
+        Q8 & forced holdover is reachable & \texttt{\small E<> HOLDOVER \&\& forced} & \checkmark & \checkmark \\
+        Q9 & automatic holdover is reachable & \texttt{\small E<> HOLDOVER \&\& !forced} & \checkmark & \checkmark \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
 \section{Publication}\label{sec:impl-pub}
 
-The source code of XOD will be published in the repository \url{https://github.com/...} under the permissive MIT licence, together with the tests, the model files, the measurement scripts and the documentation. Because the PTPv2 management encoder and decoder in \texttt{ptp\_msg} were written from scratch without copying code from \texttt{linuxptp}, XOD contains no GPL-licensed code, so it can be published under a licence of my choice.
+The source code of XOD will be published in the repository \url{https://github.com/smarcel858bme/xod} under the permissive MIT licence, together with the tests, the model files, the measurement scripts and the documentation. Because the PTPv2 management encoder and decoder in \texttt{ptp\_msg} were written from scratch without copying code from \texttt{linuxptp}, XOD contains no GPL-licensed code, so it can be published under a licence of my choice.
 
 The repository will have the following top-level layout:
 \begin{itemize}
