@@ -1,6 +1,152 @@
+@techreport{ieee1588,
+    author      = {{IEEE}},
+    title       = {{IEEE} Standard for a Precision Clock Synchronization Protocol for Networked Measurement and Control Systems},
+    institution = {IEEE},
+    number      = {IEEE Std 1588-2019},
+    year        = {2020},
+    doi         = {10.1109/IEEESTD.2020.9120376}
+}
+
+@misc{linuxptp,
+    author       = {Cochran, Richard},
+    title        = {linuxptp -- Precision Time Protocol ({IEEE} 1588) for {Linux}},
+    howpublished = {\url{https://linuxptp.sourceforge.net/}},
+    note         = {Version 4.4, accessed 2026-12-10},
+    year         = {2026}
+}
+
+@misc{ptp4lman,
+    author       = {{linuxptp project}},
+    title        = {ptp4l(8) -- {PTP} Boundary/Ordinary/Transparent Clock, manual page},
+    howpublished = {Part of linuxptp 4.4},
+    year         = {2026}
+}
+
+@inproceedings{kovacshazy2023servo,
+    author    = {Kov{\'a}csh{\'a}zy, Tam{\'a}s and Fodor, Zolt{\'a}n},
+    title     = {Linuxptp servo optimization for network adapters with high-precision oscillators},
+    booktitle = {2023 IEEE International Symposium on Precision Clock Synchronization for Measurement, Control, and Communication (ISPCS)},
+    pages     = {1--6},
+    year      = {2023},
+    url       = {https://ieeexplore.ieee.org/document/10296994}
+}
+
+@misc{wiesner_flexptp,
+    author       = {Wiesner, Andr{\'a}s},
+    title        = {{flexPTP} -- Flexible Precision Time Protocol implementation},
+    howpublished = {\url{https://github.com/epagris/flexPTP}},
+    note         = {Accessed 2026-12-10},
+    year         = {2026}
+}
+
+% ---------- Hardware: E810 driver, sensors ----------
+
+@misc{iceDriver,
+    author       = {{The Linux kernel developers}},
+    title        = {ice driver, internal temperature sensor ({\texttt{drivers/net/ethernet/intel/ice/ice\_hwmon.c}})},
+    howpublished = {Linux kernel source code, \url{https://git.kernel.org/}},
+    note         = {Introduced by K.~Knitter, ``ice: read internal temperature sensor'', 2023; checked in kernel 6.16},
+    year         = {2023}
+}
+
 @misc{kovacshazy_ntc,
-    author = {Kovácsházy, Tamás},
+    author = {Kov{\'a}csh{\'a}zy, Tam{\'a}s},
     title  = {Resolution analysis of the {NTC}-based temperature measurement},
     note   = {Unpublished GNU Octave script, personal communication},
     year   = {2026}
+}
+
+% ---------- Crystal oscillators ----------
+
+@techreport{vig2008,
+    author      = {Vig, John R.},
+    title       = {Quartz Crystal Resonators and Oscillators for Frequency Control and Timing Applications -- A Tutorial},
+    institution = {US Army Communications-Electronics Research, Development \& Engineering Center},
+    number      = {SLCET-TR-88-1, Rev. 8.5.3.9},
+    year        = {2008},
+    month       = nov
+}
+
+@techreport{zhou2008,
+    author      = {Zhou, Hui and Nicholls, Charles and Kunz, Thomas and Schwartz, Howard},
+    title       = {Frequency Accuracy \& Stability Dependencies of Crystal Oscillators},
+    institution = {Carleton University, Systems and Computer Engineering},
+    number      = {SCE-08-12},
+    year        = {2008},
+    month       = nov
+}
+
+@misc{tevesz2026mar,
+    author = {Tevesz, G{\'a}bor},
+    title  = {Mikrokontroller alap{\'u} rendszerek, Chapter~3: Integrated peripherals of microcontrollers},
+    note   = {Lecture notes, BME Department of Automation and Applied Informatics, in Hungarian},
+    year   = {2026}
+}
+
+% ---------- Earlier SD-TCXO work at BME ----------
+
+@misc{vozar2022,
+    author       = {Voz{\'a}r, Viktor},
+    title        = {Szoftverdefini{\'a}lt h{\H{o}}m{\'e}rs{\'e}klet-kompenz{\'a}lt oszcill{\'a}tor megval{\'o}s{\'i}t{\'a}sa},
+    howpublished = {BSc/MSc thesis, Budapest University of Technology and Economics, \url{https://diplomaterv.vik.bme.hu/hu/Theses/Szoftverdefinialt-homerseklet-kompenzalt}},
+    year         = {2022}
+}
+
+@misc{czettisch2024,
+    author       = {Czettisch, Petra},
+    title        = {{SDTCXO} megval{\'o}s{\'i}t{\'a}s{\'a}ra alkalmas algoritmusok vizsg{\'a}lata},
+    howpublished = {Thesis, Budapest University of Technology and Economics, \url{https://diplomaterv.vik.bme.hu/hu/Theses/SDTCXO-megvalositasara-alkalmas-algoritmusok}},
+    year         = {2024}
+}
+
+% ---------- System identification ----------
+
+@book{ljung1999,
+    author    = {Ljung, Lennart},
+    title     = {System Identification: Theory for the User},
+    edition   = {2nd},
+    publisher = {Prentice Hall},
+    address   = {Upper Saddle River, NJ},
+    year      = {1999}
+}
+
+@article{wills2013,
+    author  = {Wills, Adrian and Sch{\"o}n, Thomas B. and Ljung, Lennart and Ninness, Brett},
+    title   = {Identification of {Hammerstein--Wiener} models},
+    journal = {Automatica},
+    volume  = {49},
+    number  = {1},
+    pages   = {70--81},
+    year    = {2013}
+}
+
+@misc{matlabsysid,
+    author       = {{The MathWorks, Inc.}},
+    title        = {System Identification Toolbox -- Hammerstein--Wiener models},
+    howpublished = {\url{https://www.mathworks.com/help/ident/}},
+    note         = {Accessed 2026-12-10},
+    year         = {2026}
+}
+
+% ---------- Verification ----------
+
+@inproceedings{behrmann2004uppaal,
+    author    = {Behrmann, Gerd and David, Alexandre and Larsen, Kim G.},
+    title     = {A Tutorial on {Uppaal}},
+    booktitle = {Formal Methods for the Design of Real-Time Systems (SFM-RT 2004)},
+    series    = {Lecture Notes in Computer Science},
+    volume    = {3185},
+    pages     = {200--236},
+    publisher = {Springer},
+    year      = {2004}
+}
+
+% ---------- Tools ----------
+
+@misc{bpftrace,
+    author       = {{bpftrace contributors}},
+    title        = {bpftrace -- High-level tracing language for {Linux} {eBPF}},
+    howpublished = {\url{https://github.com/bpftrace/bpftrace}},
+    note         = {Accessed 2026-12-10},
+    year         = {2026}
 }
