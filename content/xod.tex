@@ -72,7 +72,7 @@ follows from F3. The state machine reacts to two events, a PTP sample and the
     \input{figures/fsm_tikz.tex}
     \caption{State diagram of XOD}
     \label{fig:spec-fsm}
-\end{figure}
+\end{figure}\todo{Szép ábra ismét! :) Adj magyarázatot az egyes változókhoz, később pl.: $m$-et, $u_\mathrm{PI}$-t úgy használod, hogy nincs bevezetve, hogy mit is jelentenek.}
 
 \begin{description}
     \item[ACQUIRE] XOD starts in this state and returns to it whenever the lock is
@@ -367,12 +367,12 @@ pure C without sockets, this makes the whole control logic easy to unit-test.
         int     step;       /* step the PHC by step_ns   */
         int64_t step_ns;
     } fsm_action;
-\end{lstlisting}
+\end{lstlisting}\todo{Nem tudom, hogy mennyire szándékos, de benn maradt némi whitespace minden sor előtt.}
 
 The serial communication (\texttt{sensor.c}), the NTC temperature conversion
 (\texttt{lin\_temp.c}), and the moving average (\texttt{movavg.c}) were taken
 from my previous project laboratory work, as they were already tested with the
-same thermometer board. Because of the module split, using a different
+same thermometer board. Because of the module split\todo{\textit{modular structure/modular architecture etc.}}, using a different
 sensor later only requires replacing \texttt{sensor.c} and
 \texttt{lin\_temp.c}, while using a different oscillator only needs a new model
 file.
@@ -382,7 +382,7 @@ file.
 Since XOD runs as a background daemon, errors are handled differently depending
 on whether they happen during start-up or in the main loop:
 \begin{description}
-    \item[Start-up errors] If opening the PHC, binding the UDS socket,
+    \item[Start-up errors] If\todo{\textit{(up)on/during the process of opening.../in the progress of opening...}} opening the PHC, binding the UDS socket,
     connecting to the temperature sensor, or parsing the model file fails, XOD
     logs an error message to \texttt{stderr}, closes what was already opened,
     and exits with a non-zero status. Running without a valid clock or model

@@ -31,7 +31,7 @@ same run as
     e_\mathrm{model}(t) = e_\mathrm{frozen}(t) + \int_{t_0}^{t} \bigl(m(\tau) - m(t_0)\bigr)\,\mathrm{d}\tau,
     \label{eq:counterfactual}
 \end{equation}
-where $t_0$ is the start of holdover. The offline comparison of the models in
+where $t_0$ is the start of holdover\todo{Ide több magyarázat kell, szerintem értem, hogy mit szeretnél mondani, de ebbe megint benne volt, hogy tudom, hogy kb. mit kellene látnom.}. The offline comparison of the models in
 Table~\ref{tab:model-compare} was calculated in the same way.
 
 To run multi-hour campaigns without manual supervision, I wrote a measurement
@@ -130,7 +130,7 @@ together with the improvement ratio at 1200\,s.
         area marks the time after the fan setting changed, the dotted line the
         100\,\textmu s level.}
     \label{fig:holdover-main}
-\end{figure}
+\end{figure}\todo{Szép ábrák! :)}
 
 \begin{figure}[H]
     \centering
@@ -139,7 +139,7 @@ together with the improvement ratio at 1200\,s.
         $\pm2\sigma$, and $\pm3\sigma$ bands over the 5~runs of each case. Note the
         different vertical scales of the frozen and the model panels.}
     \label{fig:holdover-sigma}
-\end{figure}
+\end{figure}\todo{Szép, igényes ábrák! :) Lehet, hogy célszerűbb lenne ``\textit{time since the switch\underline{over}/time spent in holdover}''-t írni, egy kicsit sokmindent jelenthet a \textit{switch} szó, különösen hálózatos környezetben}
 
 \begin{table}[H]
     \centering
@@ -168,7 +168,7 @@ With the model active, none of the 20 runs reached 100\,\textmu s during the
 
 \begin{table}[H]
     \centering
-    \caption{Median time from holdover start to exceeding 100\,\textmu s
+    \caption{Median time from holdover start to \hl{exceeding??} 100\,\textmu s
         and 1\,ms across all 40 runs of both campaigns (5 runs per case)}\label{tab:holdover-thresh}
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{l r r L}
@@ -277,7 +277,7 @@ included.
     \label{fig:latency-ccdf}
 \end{figure}
 
-The 1\,Hz timer had a mean tick lateness of 109\,\textmu s (p99
+The 1\,Hz timer had a mean tick \hl{lateness??} of 109\,\textmu s (p99
 166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out of
 33\,851 ticks. Across all runs, XOD used 0.050--0.066\,\% of one CPU core and
 2.3--2.4\,MB of resident memory, satisfying requirement~N4.
