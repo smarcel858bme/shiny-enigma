@@ -1,10 +1,4 @@
-# Szakdolgozat – XOD: hőmérséklet-kompenzált holdover linuxptp mellett
-
-Slyuch Marcell · Konzulens: Wiesner András · BME VIK, Mesterséges Intelligencia és Rendszertervezés Tanszék
-
-A lefordított dolgozat: **[thesis.pdf](thesis.pdf)**. Ez minden push után frissül.
-
-## Állapot (frissítve: 2026-12-10)
+# Szakdolgozat – XOD
 
 | Fejezet | Állapot | Megjegyzés |
 |---|---|---|
