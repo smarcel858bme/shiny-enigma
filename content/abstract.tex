@@ -3,25 +3,16 @@
 
 \selecthungarian
 
-%----------------------------------------------------------------------------
-% Abstract in Hungarian
-%----------------------------------------------------------------------------
 \chapter*{Kivonat}\addcontentsline{toc}{chapter}{Kivonat}
 
-TODO
-
+Számos elosztott rendszer, a mobilhálózatoktól a tőzsdei kereskedésig, olyan számítógépekre épül, amelyek órái mikroszekundumos pontossággal megegyeznek. Linux szervereken ezt általában a Precision Time Protocol biztosítja, amely a hálózati kártya óráját egy referenciaórához szabályozza. Ha a referencia elvész, az órának a saját kristályoszcillátorára kell hagyatkoznia, amelynek frekvenciája a hőmérséklettől függ, így az időhiba percek alatt ezredmásodpercekre nőhet. Korábbi munkák felvetették, hogy ez a frekvenciaváltozás szoftveresen kompenzálható, de a szabványos Linux eszközök mellett működő megoldás eddig hiányzott. A szakdolgozatban megmutatom, hogy egy kis erőforrásigényű démon, amely egy identifikált modell segítségével az oszcillátor hőmérsékletéből becsüli annak frekvenciáját, húsz perc referencia nélküli működés alatt száz mikroszekundum alatt tartja az időhibát, ami egy-két nagyságrenddel jobb, mint az utolsó frekvenciakorrekció megtartása. A démon a meglévő szinkronizációs szoftver mellett fut, elhanyagolható processzoridőt használ, állapotgépét pedig formális verifikációval ellenőriztem, amely egy ritka indítási hibát is feltárt, ezt a hibát javítottam. Az eredmények azt mutatják, hogy hagyományos szerverek is áthidalhatják az időreferencia rövid kieséseit hőmérséklet-szabályozott oszcillátor nélkül.
 
 \vfill
 \selectenglish
 
-
-%----------------------------------------------------------------------------
-% Abstract in English
-%----------------------------------------------------------------------------
 \chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
 
-TODO
-
+Many distributed systems, from mobile networks to financial trading, rely on computers whose clocks agree to within microseconds. On Linux servers, this agreement is usually maintained by the Precision Time Protocol, which steers a clock on the network card towards a reference clock. When the reference is lost, the clock has to rely on its own crystal oscillator, whose frequency depends on temperature, so the time error can grow to milliseconds within minutes. Earlier work suggested that this drift can be compensated in software, but a solution working alongside the standard Linux tools was missing. Here I show that a lightweight daemon, which predicts the frequency of the oscillator from its temperature using an identified model, keeps the time error below a hundred microseconds during twenty minutes without a reference, one to two orders of magnitude better than keeping the last frequency correction. The daemon runs alongside the existing synchronisation software, uses a negligible share of the processor, and its state machine was checked with formal verification, which also revealed and helped fix a rare error at start-up. These results suggest that ordinary servers can bridge short outages of the time reference without temperature-controlled oscillators.
 
 \vfill
 \selectthesislanguage

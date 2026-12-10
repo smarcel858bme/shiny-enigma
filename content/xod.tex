@@ -41,7 +41,7 @@ non-functional ones in Table~\ref{tab:req-n}.
         \toprule
         ID & Requirement & Rationale \\
         \midrule
-        N1 & XOD shall not contain code from linuxptp (\texttt{ptp4l}, \texttt{pmc}); the management messages to \texttt{ptp4l} shall be encoded by XOD itself. & GPL code would make XOD a derivative work bound to the GPL. Without it XOD can be published under a permissive licence, like flexPTP~\cite{wiesner_flexptp}, so it can be reused and modified without license restrictions. \\ \addlinespace
+        N1 & XOD shall not contain code from linuxptp (\texttt{ptp4l}, \texttt{pmc}); the management messages to \texttt{ptp4l} shall be encoded by XOD itself. & GPL code would make XOD a derivative work bound to the GPL. Without it XOD can be published under a permissive licence, like flexPTP~\cite{wiesner_flexptp}, so it can be reused and modified without licence restrictions. \\ \addlinespace
         N2 & XOD shall run in a single thread, without locks and without asynchronous signal handlers. & With one thread there are no race conditions, and the behaviour is deterministic, so it is easy to test. Signals arrive as data on a file descriptor, so no code runs in an asynchronous signal context. \\ \addlinespace
         N3 & XOD shall do its periodic work (temperature reading, model step, holdover frequency, logging) at 1\,Hz, independently of the PTP traffic. & In holdover \texttt{ptp4l} delivers no offsets, but the frequency still has to follow the temperature; this time-driven operation is the reason for a separate daemon~\cite{kovacshazy2026sdo}. \\ \addlinespace
         N4 & XOD shall use negligible CPU time and memory. & XOD runs on a server next to its useful load, which it must not disturb. \\ \addlinespace
