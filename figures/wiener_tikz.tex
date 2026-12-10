@@ -1,0 +1,15 @@
+% Wiener model (Hammerstein-Wiener without input nonlinearity).
+% Needs \usetikzlibrary{arrows.meta,positioning}.
+\begin{tikzpicture}[
+    font=\small,
+    blk/.style={draw, rounded corners=2pt, align=center, minimum height=1.3cm,
+                minimum width=3.1cm, inner sep=4pt, fill=blue!6},
+    sig/.style={-{Latex[length=2mm]}, thick},
+    lab/.style={font=\small, align=center},
+]
+    \node[blk] (lin) at (0,0) {linear dynamic block\\[2pt] $\displaystyle G(q)=\frac{B(q)}{F(q)}$};
+    \node[blk, right=2.6cm of lin] (nl) {static nonlinearity\\[2pt] $y = w(x)$, cubic};
+    \draw[sig] ($(lin.west)+(-2.6,0)$) -- node[lab, above] {$u(k)$} node[lab, below, font=\scriptsize, text=black!60] {NTC temperature} (lin.west);
+    \draw[sig] (lin.east) -- node[lab, above] {$x(k)$} node[lab, below, font=\scriptsize, text=black!60] {crystal temp.\\(not measured)} (nl.west);
+    \draw[sig] (nl.east) -- node[lab, above] {$y(k)$} node[lab, below, font=\scriptsize, text=black!60] {frequency\\correction} +(2.6,0);
+\end{tikzpicture}
