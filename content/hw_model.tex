@@ -1,7 +1,7 @@
 \chapter{Hammerstein--Wiener model}
 
 \section{Crystal oscillators}
-To \todo{Nagyon jó, szépen bevezeted a nehéz részt! :)}understand where the cubic polynomial of the model comes from, it is worth looking at the physics of the crystal: how its piezoelectric property makes it an electrical resonator, and why its resonant frequency depends on temperature. The piezoelectric effect is the ability of certain crystals, such as quartz, to generate electric charge when mechanically stressed and, conversely, to change shape slightly when an electric field is applied~\cite{tevesz2026mar}. Placed in the feedback path of an amplifier, the crystal acts as a high-$Q$ resonator (Equation~\ref{eq:q}), so the circuit oscillates at its resonant frequency.
+To understand where the cubic polynomial of the model comes from, it is worth looking at the physics of the crystal: how its piezoelectric property makes it an electrical resonator, and why its resonant frequency depends on temperature. The piezoelectric effect is the ability of certain crystals, such as quartz, to generate electric charge when mechanically stressed and, conversely, to change shape slightly when an electric field is applied~\cite{tevesz2026mar}. Placed in the feedback path of an amplifier, the crystal acts as a high-$Q$ resonator (Equation~\ref{eq:q}), so the circuit oscillates at its resonant frequency.
 \begin{figure}[H]
     \centering
     \input{figures/crystal_bvd_tikz.tex}
@@ -16,8 +16,8 @@ Figure~\ref{fig:crystal-bvd} shows the equivalent circuit: the $R_1$--$L_1$--$C_
     \quad\Rightarrow\quad
     f_s = \dfrac{1}{2\pi\sqrt{L_1 C_1}}
     \label{eq:fs}
-\end{equation}\todo{Célszerű az egyenletekben \texttt{\textbackslash{}dfrac\{\}\{\}}-ot használni, kicsit szebben szedi bizonyos szituációkban a törteket ezzel a \TeX. Ezt anno én sem tudtam, amikor a szakdolgozatomat írtam, úgyhogy megtörve e szokást most átadom e nemes tudást. :)}
-so the frequency depends only on the physical properties of the crystal, such as its dimensions and cut angle\todo{cut... \textit{angle}?}. To reduce the effect of the poorly controlled $C_0$, a load capacitance $C_L$ is connected in parallel with the crystal. The resulting frequency is close to $f_s$, but still slightly shifted:
+\end{equation}
+so the frequency depends only on the physical properties of the crystal, such as its dimensions and cut angle. To reduce the effect of the poorly controlled $C_0$, a load capacitance $C_L$ is connected in parallel with the crystal. The resulting frequency is close to $f_s$, but still slightly shifted:
 \begin{equation}
     f_p = \dfrac{1}{2\pi\sqrt{L_1 C_1}}\sqrt{1+\dfrac{C_1}{C_0+C_L}}
     = f_s\sqrt{1+\dfrac{C_1}{C_0+C_L}} \approx f_s
@@ -34,7 +34,7 @@ For quartz crystals, $Q$ is in the tens of thousands or even higher, so the reso
     \includegraphics[width=\textwidth]{figures/fig_cubic_context.pdf}
     \caption{(a) Typical frequency--temperature characteristic of a quartz crystal (illustrative, after~\cite{vig2008}); the shaded band is the temperature range of this work. (b) The characteristic measured on the E810 in the shaded temperature range, with a fitted cubic polynomial.}
     \label{fig:cubic-context}
-\end{figure}\todo{Nagyon jó, több kisebb ábra egy ábrában, magyarázatokkal! :) Célszerű ilyenkor a \texttt{subfigure} környzetet használni, vagy betűkket (pl.: \textbf{(a)}, \textbf{(b)}) megjelölni az egyes alábrákat.)}
+\end{figure}
 Figure~\ref{fig:cubic-context} shows that the measured range lies on the descending, nearly linear part of the typical curve. The curvature is small but not zero, which is why a cubic polynomial is needed instead of a straight line.
 
 \section{Common oscillator types}
@@ -68,14 +68,14 @@ Plotting the frequency correction as a function of the oscillator temperature re
     \label{fig:static-fit}
 \end{figure}
 
-Figure~\ref{fig:static-fit} shows that using only a static polynomial is not enough: the spread of the samples around the curve shows\todo{vagy: \textit{shows a dynamic behaviour}} dynamic behaviour. The model used to describe the system consists of a linear dynamic block, followed by the cubic polynomial previously described. The linear dynamic block describes the thermal dynamics between the temperature measured by the NTC on the package and the temperature of the crystal. Since there is no input nonlinearity, this is a Wiener model, a special case of the Hammerstein--Wiener structure (Figure~\ref{fig:wiener}).
+Figure~\ref{fig:static-fit} shows that using only a static polynomial is not enough: the spread of the samples around the curve shows dynamic behaviour. The model used to describe the system consists of a linear dynamic block, followed by the cubic polynomial previously described. The linear dynamic block describes the thermal dynamics between the temperature measured by the NTC on the package and the temperature of the crystal. Since there is no input nonlinearity, this is a Wiener model, a special case of the Hammerstein--Wiener structure (Figure~\ref{fig:wiener}).
 
 \begin{figure}[H]
     \centering
     \input{figures/wiener_tikz.tex}
     \caption{Structure of the identified Wiener model (Hammerstein--Wiener model without input nonlinearity).}
     \label{fig:wiener}
-\end{figure}\todo{Szép ábra! :)}
+\end{figure}
 
 The model was identified with the System Identification app of MATLAB\todo{Ide több magyarázat kell, legalább egy képernyőkép formájában a toolbox ablakáról.}, with $n_b = 2$, $n_f = 3$, $n_k = 1$ and a cubic output polynomial; the input was the NTC temperature (the 20-sample average used by XOD) and the output the PI correction, with the model switched off. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps, which proved rich enough to identify all model parameters: the model fits the validation data with 97.6\,\% (Figure~\ref{fig:hw-validation}).
 
