@@ -16,7 +16,7 @@ A lefordított dolgozat: **[thesis.pdf](thesis.pdf)**. Ez minden push után fris
 | 6. Conclusion, publication, future work | ❌ hiányzik | |
 | Abstract (EN/HU) | ❌ hiányzik | |
 
-✅ olvasható · ⏳ nyers vagy félkész · ❌ még nincs meg
+✅ olvasható · ⏳ félkész · ❌ még nincs meg
 
 ## Utolsó változások
 
