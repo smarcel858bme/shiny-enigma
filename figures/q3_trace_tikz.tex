@@ -1,0 +1,29 @@
+\begin{tikzpicture}[
+    font=\small,
+    life/.style={thick, black!50},
+    head/.style={draw, rounded corners=2pt, fill=black!4, minimum width=2.4cm, minimum height=0.8cm, align=center},
+    msg/.style={-{Latex[length=2mm]}, thick},
+    st/.style={draw, rounded corners=2pt, fill=blue!6, font=\scriptsize, inner sep=3pt, align=center},
+    bad/.style={draw=red!70!black, rounded corners=2pt, fill=red!8, font=\scriptsize, inner sep=3pt, align=center},
+    lab/.style={font=\scriptsize, fill=white, inner sep=1pt},
+]
+    \node[head] (p) at (0,0) {\texttt{ptp4l}};
+    \node[head] (t) at (4,0) {timer (1\,Hz)};
+    \node[head] (x) at (8,0) {XOD state machine};
+    \foreach \n in {p,t,x} \draw[life] (\n.south) -- ++(0,-6.9);
+
+    \node[st] at (11,-0.9) {ACQUIRE\\$n = 0$};
+    \draw[msg] (0,-1.1) -- node[lab, above] {sample, $|x| < 50$\,ns} (8,-1.1);
+    \draw[msg] (0,-1.9) -- node[lab, above] {sample, $|x| < 50$\,ns} (8,-1.9);
+    \draw[msg] (0,-2.7) -- node[lab, above] {sample, $|x| < 50$\,ns} (8,-2.7);
+    \node[st] at (11,-2.7) {LOCKED\\$n = 0$};
+
+    \node[lab, text=red!70!black] at (0,-3.6) {samples stop};
+    \draw[msg] (4,-4.5) -- node[lab, above] {tick (1\,s without sample)} (8,-4.5);
+    \draw[msg] (4,-5.5) -- node[lab, above] {tick (2\,s without sample)} (8,-5.5);
+    \draw[msg] (4,-6.5) -- node[lab, above] {tick (3\,s without sample)} (8,-6.5);
+    \node[bad] at (11,-6.5) {HOLDOVER\\$n = 0 < 50$};
+
+    \node[font=\scriptsize, align=center, text width=9cm, anchor=north] at (5.5,-7.5)
+        {holdover starts before the average $\bar f_\mathrm{PI}$ is ready, so the frequency is set from an empty average};
+\end{tikzpicture}

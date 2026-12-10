@@ -1,0 +1,45 @@
+% XOD event loop (Section 5.4). Needs in the preamble (before babel):
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta, positioning, calc}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    box/.style  = {draw, rounded corners=3pt, align=left, font=\footnotesize,
+                   text width=44mm, inner sep=5pt, anchor=north},
+    line/.style = {->, thick}
+  ]
+  \node[draw, rounded corners=3pt, thick, align=center, font=\small, inner sep=6pt]
+      (wait) {\texttt{epoll\_wait} on 3 file descriptors\\ (blocks until one is readable)};
+
+  \node[box] (tim) at ($(wait.south)+(0,-14mm)$) {%
+      {\small\bfseries \texttt{timerfd} (1\,Hz)}\\[3pt]
+      count the expirations\\
+      read the sensor, average $T_\mathrm{osc}$\\
+      TICK $\rightarrow$ state machine\\
+      write a CSV row\\
+      renew the subscription (30\,s)};
+  \node[box] (sig) at ($(tim.north)+(-53mm,0)$) {%
+      {\small\bfseries \texttt{signalfd}}\\[3pt]
+      SIGINT, SIGTERM: exit\\
+      SIGUSR1: FORCE\_ON\\
+      SIGUSR2: FORCE\_OFF};
+  \node[box] (ptp) at ($(tim.north)+(53mm,0)$) {%
+      {\small\bfseries UDS socket (\texttt{ptp4l})}\\[3pt]
+      read TIME\_STATUS\_NP\\
+      SAMPLE $\rightarrow$ state machine\\
+      step the PHC or set\\ its frequency};
+
+  % fan-out
+  \coordinate (split) at ($(wait.south)+(0,-7mm)$);
+  \draw[thick] (wait.south) -- (split);
+  \draw[line] (split) -| (sig.north);
+  \draw[line] (split) -- (tim.north);
+  \draw[line] (split) -| (ptp.north);
+
+  % back to epoll_wait
+  \coordinate (low) at ($(tim.south)+(0,-6mm)$);
+  \draw[thick] (sig.south) -- (sig.south |- low);
+  \draw[thick] (tim.south) -- (low);
+  \draw[thick] (ptp.south) -- (ptp.south |- low);
+  \draw[line] (ptp.south |- low) -- ($(sig.west |- low)+(-5mm,0)$)
+        |- node[pos=0.75, above, font=\footnotesize] {next wake-up} (wait.west);
+\end{tikzpicture}

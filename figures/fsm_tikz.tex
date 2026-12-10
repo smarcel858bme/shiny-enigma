@@ -1,0 +1,30 @@
+% XOD state machine (Section 5.2). Needs in the preamble:
+%   \usepackage{tikz}
+%   \usetikzlibrary{arrows.meta, positioning, automata}
+\begin{tikzpicture}[
+    >={Stealth[length=2.2mm]},
+    node distance = 15mm and 24mm,
+    state/.style = {draw, rounded corners=3pt, minimum width=29mm, minimum height=14mm,
+        align=center, font=\small},
+    lbl/.style   = {font=\footnotesize, align=center},
+    every edge/.style = {draw, ->, thick}
+    ]
+    \node[state, initial, initial text={start}] (acq) {\textbf{ACQUIRE}\\[1pt] $f = u_\mathrm{PI} + m$};
+    \node[state, right=of acq]  (lck) {\textbf{LOCKED}\\[1pt] $f = u_\mathrm{PI} + m$\\ $\bar f_\mathrm{PI}$ updated};
+    \node[state, right=of lck]  (hold) {\textbf{HOLDOVER}\\[1pt] $f = \bar f_\mathrm{PI} + m$\\ set every tick};
+    
+    % ACQUIRE -> LOCKED and back
+    \path (acq.20) edge node[lbl, above] {3 samples\\ $|x| < 50$\,ns} (lck.160);
+    \path (lck.200) edge node[lbl, below] {$|x| > 1$\,\textmu s} (acq.340);
+    
+    % LOCKED -> HOLDOVER
+    \path (lck) edge node[lbl, above, yshift=7mm] {no sample for 3\,s\\ or SIGUSR1 (forced)} (hold);
+    
+    % HOLDOVER -> ACQUIRE
+    \draw[->, thick] (hold.south) -- ++(0,-12mm) -| node[lbl, pos=0.25, below]
+    {sample when not forced, or SIGUSR2} (acq.south);
+    
+    % step in ACQUIRE
+    \draw[->, thick] (acq.110) .. controls +(-2mm,14mm) and +(2mm,14mm) .. (acq.70)
+    node[lbl, midway, above] {$|x| > 20$\,\textmu s: step};
+\end{tikzpicture}
