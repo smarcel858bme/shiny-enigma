@@ -2,27 +2,29 @@
 
 
 \section{Holdover}
-As Listing~\ref{lst:ptp4l-nullf} showed, the clock drifts without an accurate time source at its disposal. This can happen for several reasons: the grandmaster losing its GNSS signal or the slave losing its network connection. In these cases, the slave is on its own. Holdover is the period in which the clock has to keep time on its own after losing its reference. Figure~\ref{fig:holdover-problem} shows the behaviour of the PHC of the slave during a measurement in which the NIC is cooled by a fan.
+As Listing~\ref{lst:ptp4l-nullf} showed, the clock drifts without an accurate time source at its disposal. This can happen for several reasons: the grandmaster losing its GNSS signal or the slave losing its network connection. In these cases, the slave is on its own. Holdover\todo{Itt vezeted be a holdover fogalmát, holott már nagyon sokszor szerepelt a szövegben.} is the period in which the clock has to keep time on its own after losing its reference. Figure~\ref{fig:holdover-problem} shows the behaviour of the PHC of the slave during a measurement in which the NIC\todo{Nagyon helyesen itt már NIC-nek nevezed te is} is cooled by a fan.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_holdover_problem.pdf}
-    \caption{Holdover without temperature compensation: the oscillator cools down and the time error grows to 1.8\,ms in 20 minutes.}
+    \caption{Holdover without temperature compensation. (a) The oscillator cools down by about 10\,\textdegree C after the fan is switched on. (b) The time error grows to 1.8\,ms in 20 minutes, because the last frequency correction is no longer valid.}
     \label{fig:holdover-problem}
 \end{figure}
-When the connection is lost, the last correction value keeps being applied to the PHC, which is a relatively good solution, but fails as soon as the temperature changes. Figure~\ref{fig:holdover-problem} shows that changing the temperature of the crystal changes its frequency, so the last correction is no longer valid. XOD is built to improve the performance during holdover with a software-defined temperature-compensated crystal oscillator (SD-TCXO), using a model identified between the oscillator temperature and the frequency correction.
+When the connection is lost, \textcolor{purple}{the PHC keeps running with the last frequency correction}\todo{Ez a mondat nekem nem áll össze, értem, hogy mit szeretnél mondani, de valami itt hiányzik.}, which is a relatively good solution, but it fails as soon as the temperature changes. Figure~\ref{fig:holdover-problem} shows that changing the temperature of the crystal changes its frequency, so the last correction is no longer valid. XOD\todo{XOD, SD-TCXO: be kell vezetni a rövidítéseket} is built to improve the performance during holdover with a software-defined temperature-compensated crystal oscillator (SD-TCXO)~\cite{vozar2022, czettisch2024}, using a model\todo{Honnan van az ötlet? Jó lenne ide egy irodalmi hivatkozás.} identified between the oscillator temperature and the frequency correction.
 
 
 \section{Test system}
 \label{sec:testsystem}
 The test system is in the server room of the Department of Artificial Intelligence and Systems Engineering at Budapest University of Technology and Economics (BME). It was built for my project laboratory work in the previous semester by Dr Tamás Kovácsházy, who also wrote the firmware of the thermometer and the fan controller. The functions of XOD that interact with these devices are designed to be interchangeable, so XOD can be used with other sensors. Figure~\ref{fig:testsystem} shows the components of the test system.
+
+\todo{Szép ábra! :) Az ábramagyarázatos regényem ide is érvényes, főleg, hogy egy nagyon összetett ábráról van szó.}
 \begin{figure}[H]
     \centering
     \input{figures/testsystem_tikz.tex}
-    \caption{Test system used for the measurements.}
+    \caption{Test system used for the measurements. The E810 NIC of the server is synchronised to the grandmaster with PTP. The thermometer (Arduino Nano with two NTCs and an SHT31) and the fan controller are connected to the server through USB serial ports.}
     \label{fig:testsystem}
 \end{figure}
-Table~\ref{tab:server} lists the hardware and software of the test server.
+Table~\ref{tab:server} lists the hardware and software of the test server.\todo{Ez egy kicsit részletkérdés, de mivel tudom, hogy fontos neked, hogy pontosan fogalmazz, ezért leírom: ezen a kártyán nem SFP, hanem SFP28 portok vannak, az SFP 1Gb/s-ig működik. Kívülről ugyanúgy néznek ki, de jóval nagyobb sebességűek. \protect\href{https://www.intel.com/content/www/us/en/products/sku/218110/intel-ethernet-network-adapter-e810cqda2t/specifications.html}{\underline{Ez a kártya}} és \protect\href{https://en.wikipedia.org/wiki/Small\_Form-factor\_Pluggable\#SFP\_types}{\underline{itt találhatók az SFP-szerűségek}}.}
 \begin{table}[H]
     \centering
     \caption{Hardware and software of the test server.}
@@ -31,7 +33,7 @@ Table~\ref{tab:server} lists the hardware and software of the test server.
         \hline
         CPU & Intel Core i3-14100 \\
         Memory & 16\,GB \\
-        NIC & Intel Ethernet Controller E810-C, 4 SFP ports \\
+        NIC & Intel Ethernet Controller E810-C, \hl{4 SFP28 ports} \\
         NIC driver & \texttt{ice} (in-tree, kernel 6.17) \\
         NIC firmware (NVM) & 4.91 \\
         Operating system & Ubuntu 24.04.4 LTS \\
@@ -40,7 +42,7 @@ Table~\ref{tab:server} lists the hardware and software of the test server.
         \hline
     \end{tabular}
 \end{table}
-The thermometer is an Arduino Nano with two NTCs and an SHT31 sensor. The two NTCs are on the network card, on the oscillator and the heatsink. The SHT31 measures the incoming air temperature and the humidity, but in this thesis only the oscillator temperature was used. The Nano multiplexes its 10-bit A/D converter between the two NTCs. The voltage dividers have been designed to be the most accurate in the 25--42\,\textdegree C range, but even at the 48--58\,\textdegree C of the oscillator, the quantisation error is only 0.06\,\textdegree C~\cite{kovacshazy_ntc}. The firmware oversamples the NTCs to increase the resolution of the 10-bit A/D converter. However, the 16 samples usually differ by at most one LSB, so averaging gives only a small improvement.
+The thermometer is an Arduino Nano with two NTCs and an SHT31 sensor. The two NTCs are on the network card, on the oscillator and the heatsink. The SHT31 measures the incoming air temperature and the humidity, but in this thesis only the oscillator temperature was used. The Nano multiplexes its 10-bit A/D converter between the two NTCs. The voltage dividers have been designed to be the most accurate in the 25--42\,\textdegree C range, but even at the 48--58\,\textdegree C\todo{Itt valami hiányzik} operating temperature of the oscillator, the quantisation error is only 0.06\,\textdegree C~\cite{kovacshazy_ntc}. The firmware oversamples the NTCs to increase the resolution of the 10-bit A/D converter. However, the 16 samples usually differ by at most one LSB; therefore,\todo{so \textit{that}/that's why etc.} averaging gives only a small improvement.
 
 During the measurements, \texttt{ptp4l} only serves as a measurement tool: it reports the offset every second, but does not adjust the PHC. Therefore, it is started with the \texttt{nullf} servo, as in Listing~\ref{lst:ptp4l-nullf}.
 
@@ -55,15 +57,15 @@ The driver requests the reading of the internal sensor of the E810 controller fr
     #define TEMP_FROM_REG(reg) ((reg) * 1000)
 \end{lstlisting}
 
-Since the macro only multiplies the integer value from the firmware by 1000 (for example, 42\,\textdegree C becomes 42000), the millidegree resolution is only apparent. The value changes in steps of 1\,\textdegree C. This can be seen in Figure~\ref{fig:ice-vs-ntc}: while the NTC follows the temperature smoothly, the built-in sensor changes in 1\,\textdegree C steps and often jumps back and forth between two values.
+Since the macro only multiplies the integer value from the firmware by 1000 (for example, 42\,\textdegree C becomes 42000), the millidegree resolution is just apparent\todo{apparent only/just apparent}. The value changes in steps of 1\,\textdegree C. This can be seen in Figure~\ref{fig:ice-vs-ntc}: while the NTC follows the temperature smoothly, the built-in sensor changes in 1\,\textdegree C steps and often jumps back and forth between two values.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_ice_vs_ntc.pdf}
-    \caption{Temperature change measured by the built-in sensor of the E810 and by the external NTC on the oscillator.}
+    \caption{Temperature measured by the built-in sensor of the E810 and by the external NTC on the oscillator. The NTC follows the temperature smoothly, while the built-in sensor changes in 1\,\textdegree C steps.}
     \label{fig:ice-vs-ntc}
 \end{figure}
 
 This quantisation error can be up to 0.5\,\textdegree C. With a drift slope of 95--320\,ppb/\textdegree C, this means a frequency error of up to 160\,ppb, which leads to about 190\,\textmu s of time error in 20 minutes, caused only by the resolution of the sensor. This is why the external NTC described in Section~\ref{sec:testsystem} is used as the input of the model.
 
-Despite its low resolution, I still log the value of the built-in sensor. On the one hand, long-term temperature trends can still be followed on it. On the other hand, if Intel makes this value available with higher resolution in a future firmware or driver, it will be possible to tell whether it is worth using.
+Despite its low resolution, I still log the value of the built-in sensor. On the one hand, long-term temperature trends can still be followed using\todo{using/with the help of} it. On the other hand, if Intel makes this value available with higher resolution in a future firmware or driver, it will be possible to tell whether it is worth using.
