@@ -1,15 +1,14 @@
-\chapter{Hammerstein-Wiener model}
+\chapter{Hammerstein--Wiener model}
 
 \section{Crystal oscillators}
-To understand where the cubic polynomial of the model comes from, it is worth looking at the physics of the crystal: how its piezoelectric property makes it an electrical resonator, and why its resonant frequency depends on temperature. The piezoelectric effect is the ability of certain crystals, such as quartz, to generate an electric charge when mechanically stressed and, conversely, to change shape slightly when an electric field is applied~\cite{tevesz2026mar}. Placed in the feedback path of an amplifier, the crystal acts as a high-Q resonator, so the circuit oscillates at its resonant frequency.
-\begin{figure}[htbp]
+To understand where the cubic polynomial of the model comes from, it is worth looking at the physics of the crystal: how its piezoelectric property makes it an electrical resonator, and why its resonant frequency depends on temperature. The piezoelectric effect is the ability of certain crystals, such as quartz, to generate an electric charge when mechanically stressed and, conversely, to change shape slightly when an electric field is applied~\cite{tevesz2026mar}. Placed in the feedback path of an amplifier, the crystal acts as a high-$Q$ resonator (Equation~\ref{eq:q}), so the circuit oscillates at its resonant frequency.
+\begin{figure}[H]
     \centering
     \input{figures/crystal_bvd_tikz.tex}
     \caption{Electrical equivalent circuit of a quartz crystal (Butterworth--Van Dyke model)~\cite{tevesz2026mar, vig2008}.}
     \label{fig:crystal-bvd}
 \end{figure}
-
-% series resonance: the reactances of L1 and C1 cancel (R1 neglected)
+Figure~\ref{fig:crystal-bvd} shows the equivalent circuit: the $R_1$--$L_1$--$C_1$ branch represents the mechanical resonance of the crystal, while $C_0$ is the capacitance of the electrodes and the package. At series resonance, the reactances of $L_1$ and $C_1$ cancel each other (neglecting $R_1$):
 \begin{equation}
     j\omega L_1 + \frac{1}{j\omega C_1} = 0
     \quad\Rightarrow\quad
@@ -18,7 +17,7 @@ To understand where the cubic polynomial of the model comes from, it is worth lo
     f_s = \frac{1}{2\pi\sqrt{L_1 C_1}}
     \label{eq:fs}
 \end{equation}
-Figure~\ref{fig:crystal-bvd} shows the equivalent circuit: the $R_1$--$L_1$--$C_1$ branch represents the mechanical resonance of the crystal, while $C_0$ is the capacitance of the electrodes and the package. At series resonance, the reactances of $L_1$ and $C_1$ cancel each other (neglecting $R_1$), so the frequency depends only on the physical properties of the crystal, such as its dimensions and cut (Equation~\ref{eq:fs}). To reduce the effect of the poorly controlled $C_0$, a load capacitance $C_L$ is connected in parallel with the crystal. The resulting frequency is close to $f_s$, but still slightly shifted:
+so the frequency depends only on the physical properties of the crystal, such as its dimensions and cut. To reduce the effect of the poorly controlled $C_0$, a load capacitance $C_L$ is connected in parallel with the crystal. The resulting frequency is close to $f_s$, but still slightly shifted:
 \begin{equation}
     f_p = \frac{1}{2\pi\sqrt{L_1 C_1}}\sqrt{1+\frac{C_1}{C_0+C_L}}
     = f_s\sqrt{1+\frac{C_1}{C_0+C_L}} \approx f_s
@@ -30,7 +29,7 @@ Because of the difference of three orders of magnitude between $C_1$ (femtofarad
     \label{eq:q}
 \end{equation}
 For quartz crystals, $Q$ is in the tens of thousands or even higher, so the resonance is very sharp and the frequency is very stable. Turning to the part most relevant to this thesis: temperature changes the dimensions (thermal expansion) and the elastic constants of the crystal, and therefore, according to Equation~\ref{eq:fs}, its resonant frequency~\cite{vig2008}. The resulting frequency--temperature characteristic is close to a cubic polynomial, and its exact shape is determined by the cut angle of the crystal~\cite{vig2008, zhou2008}.
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_cubic_context.pdf}
     \caption{Left: typical frequency--temperature characteristic of a quartz crystal (illustrative, after~\cite{vig2008}). Right: the characteristic measured on the E810 in the shaded temperature range, with a fitted cubic polynomial.}
@@ -39,7 +38,7 @@ For quartz crystals, $Q$ is in the tens of thousands or even higher, so the reso
 Figure~\ref{fig:cubic-context} shows that the measured range lies on the descending, nearly linear part of the typical curve. The curvature is small but not zero, which is why a cubic polynomial is needed instead of a straight line.
 
 \section{Common oscillator types}
-Depending on the way we aim to solve the temperature dependency of the crystal, oscillators have different types.
+Crystal oscillators are classified by how they handle the temperature dependence of the crystal; the common types are summarised in Table~\ref{tab:osc-types}.
 \begin{table}[H]
     \centering
     \caption{Types of crystal oscillators and their typical frequency stability~\cite{zhou2008, vig2008}.}
@@ -56,7 +55,7 @@ Depending on the way we aim to solve the temperature dependency of the crystal, 
     \end{tabular}
 \end{table}
 
-This thesis focuses on a fifth type, the software-defined TCXO (SD-TCXO)~\cite{vozar2021, czettisch2024}. It follows the principle of the TCXO, but instead of an electronic compensation circuit, software adjusts the frequency of the PHC, based on an identified model and the readings of an external temperature sensor.
+This thesis focuses on a fifth type, the software-defined TCXO (SD-TCXO)~\cite{vozar2022, czettisch2024}. It follows the principle of the TCXO, but instead of an electronic compensation circuit, software adjusts the frequency of the PHC, based on an identified model and the readings of an external temperature sensor.
 
 
 \section{Identification of the Hammerstein--Wiener model}
@@ -78,7 +77,7 @@ Figure~\ref{fig:static-fit} shows that using only a static polynomial is not eno
     \label{fig:wiener}
 \end{figure}
 
-The model was identified with the System Identification app of MATLAB, with $n_b = 2$, $n_f = 3$, $n_k = 1$ and a cubic output polynomial; the input was the NTC temperature and the output the PI correction, with the model switched off. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps, which proved rich enough to identify all model parameters: the model fits the validation data with 97.6\,\% (Figure~\ref{fig:hw-validation}).
+The model was identified with the System Identification app of MATLAB, with $n_b = 2$, $n_f = 3$, $n_k = 1$ and a cubic output polynomial; the input was the NTC temperature (the 20-sample average used by XOD) and the output the PI correction, with the model switched off. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps, which proved rich enough to identify all model parameters: the model fits the validation data with 97.6\,\% (Figure~\ref{fig:hw-validation}).
 
 \begin{figure}[H]
     \centering

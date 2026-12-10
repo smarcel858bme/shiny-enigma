@@ -2,20 +2,20 @@
 
 
 \section{Holdover}
-As Listing~\ref{lst:ptp4l-nullf} showed, the clock drifts without an accurate time source at its disposal. This can happen for several reasons: the grandmaster losing its GNSS signal or the slave losing its network connection. In these cases, the slave is on its own. Holdover is the period in which the clock has to keep time on its own after losing its reference. The slave's PHC behaviour during a measurement is shown in Figure~\ref{fig:holdover-problem}, while the NIC is cooled by a fan.
+As Listing~\ref{lst:ptp4l-nullf} showed, the clock drifts without an accurate time source at its disposal. This can happen for several reasons: the grandmaster losing its GNSS signal or the slave losing its network connection. In these cases, the slave is on its own. Holdover is the period in which the clock has to keep time on its own after losing its reference. Figure~\ref{fig:holdover-problem} shows the behaviour of the PHC of the slave during a measurement in which the NIC is cooled by a fan.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_holdover_problem.pdf}
     \caption{Holdover without temperature compensation: the oscillator cools down and the time error grows to 1.8\,ms in 20 minutes.}
     \label{fig:holdover-problem}
 \end{figure}
-When the connection is lost, the last correction value applies to the PHC every second, which is a relatively good solution, but fails as soon as the temperature changes. The graph shows that changing the temperature of the crystal changes its frequency, so the last correction is no longer valid. XOD is built to improve the performance during holdover with a software-defined temperature-compensated crystal oscillator (SD-TCXO), using the polynomial connection between drift and temperature with the identification of the transfer function between the casing and the actual crystal.
+When the connection is lost, the last correction value keeps being applied to the PHC, which is a relatively good solution, but fails as soon as the temperature changes. Figure~\ref{fig:holdover-problem} shows that changing the temperature of the crystal changes its frequency, so the last correction is no longer valid. XOD is built to improve the performance during holdover with a software-defined temperature-compensated crystal oscillator (SD-TCXO), using a model identified between the oscillator temperature and the frequency correction.
 
 
 \section{Test system}
 \label{sec:testsystem}
-The test system is in the server room of the Department of Artificial Intelligence and Systems Engineering at Budapest University of Technology and Economics (BME), it was built for the project laboratory work in the previous semester by Dr Tamás Kovácsházy. The firmware for the temperature sensor, as well as the fan control was written by him, the functions interacting with these parts are designed to be interchangeable, so XOD can be used with other sensors.Figure~\ref{fig:testsystem} shows the components of the test system.
+The test system is in the server room of the Department of Artificial Intelligence and Systems Engineering at Budapest University of Technology and Economics (BME). It was built for my project laboratory work in the previous semester by Dr Tamás Kovácsházy, who also wrote the firmware of the thermometer and the fan controller. The functions of XOD that interact with these devices are designed to be interchangeable, so XOD can be used with other sensors. Figure~\ref{fig:testsystem} shows the components of the test system.
 \begin{figure}[H]
     \centering
     \input{figures/testsystem_tikz.tex}
@@ -23,7 +23,7 @@ The test system is in the server room of the Department of Artificial Intelligen
     \label{fig:testsystem}
 \end{figure}
 Table~\ref{tab:server} lists the hardware and software of the test server.
-\begin{table}[htbp]
+\begin{table}[H]
     \centering
     \caption{Hardware and software of the test server.}
     \label{tab:server}
@@ -40,9 +40,9 @@ Table~\ref{tab:server} lists the hardware and software of the test server.
         \hline
     \end{tabular}
 \end{table}
-The thermometer is an Arduino Nano with two NTCs and an SHT31 sensor. The two NTCs are on the network card, on the oscillator and heatsink. The SHT31 measures the incoming air temperature and the humidity, but in this thesis only the oscillator temperature was used. The Nano multiplexes its 10-bit A/D converter between the two NTCs. The voltage dividers have been designed to be the most accurate in the 25--42\,\textdegree C range, but even at the 48--58\,\textdegree C of the oscillator, the quantisation error is only 0.06\,\textdegree C~\cite{kovacshazy_ntc}. The firmware oversamples the NTCs to increase the resolution of the 10-bit A/D converter. However, the 16 samples usually differ by at most one LSB, so averaging gives only a small improvement. During the measurements, \texttt{ptp4l} only serves as a measurement tool: it reports the offset every second, but does not adjust the PHC. Therefore, it is started with the \texttt{nullf} servo:\begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Start-up of \texttt{ptp4l} for the measurements}, label={lst:ptp4l-meas}]
-    $ sudo ./ptp4l -m -q --ptp_minor_version 0 -i <interface> --clock_servo nullf
-\end{lstlisting}
+The thermometer is an Arduino Nano with two NTCs and an SHT31 sensor. The two NTCs are on the network card, on the oscillator and the heatsink. The SHT31 measures the incoming air temperature and the humidity, but in this thesis only the oscillator temperature was used. The Nano multiplexes its 10-bit A/D converter between the two NTCs. The voltage dividers have been designed to be the most accurate in the 25--42\,\textdegree C range, but even at the 48--58\,\textdegree C of the oscillator, the quantisation error is only 0.06\,\textdegree C~\cite{kovacshazy_ntc}. The firmware oversamples the NTCs to increase the resolution of the 10-bit A/D converter. However, the 16 samples usually differ by at most one LSB, so averaging gives only a small improvement.
+
+During the measurements, \texttt{ptp4l} only serves as a measurement tool: it reports the offset every second, but does not adjust the PHC. Therefore, it is started with the \texttt{nullf} servo, as in Listing~\ref{lst:ptp4l-nullf}.
 
 \section{Temperature sensing}
 \label{sec:temp-sensing}
@@ -52,12 +52,12 @@ The simplest solution would be to use the temperature sensor that is already bui
 The driver requests the reading of the internal sensor of the E810 controller from the firmware, and converts it to the millidegree format expected by the Linux kernel with the following macro:
 
 \begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Conversion of the temperature reading in the \texttt{ice} driver}, label={lst:ice-temp}]
-    #define ICE_TO_MILLIDEGREE(celsius) ((celsius) * 1000)
+    #define TEMP_FROM_REG(reg) ((reg) * 1000)
 \end{lstlisting}
 
 Since the macro only multiplies the integer value from the firmware by 1000 (for example, 42\,\textdegree C becomes 42000), the millidegree resolution is only apparent. The value changes in steps of 1\,\textdegree C. This can be seen in Figure~\ref{fig:ice-vs-ntc}: while the NTC follows the temperature smoothly, the built-in sensor changes in 1\,\textdegree C steps and often jumps back and forth between two values.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figures/fig_ice_vs_ntc.pdf}
     \caption{Temperature change measured by the built-in sensor of the E810 and by the external NTC on the oscillator.}
