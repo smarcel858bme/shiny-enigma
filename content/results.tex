@@ -1,0 +1,364 @@
+\chapter{Measurements and results}\label{ch:results}
+
+This chapter presents the measurement results obtained with XOD. It describes
+the measurement method (Section~\ref{sec:meas-method}) and the two automated
+fan campaigns (Section~\ref{sec:res-camp}), evaluates the holdover time error
+with and without the oscillator model (Section~\ref{sec:res-holdover}),
+examines the operating parameters of the daemon (Section~\ref{sec:res-ops}),
+discusses the threats to validity (Section~\ref{sec:res-threats}), and compares
+the results with the requirements (Section~\ref{sec:res-req}).
+
+\section{Measurement method}\label{sec:meas-method}
+
+To measure the holdover performance without disconnecting the network, all
+runs used the forced holdover mode (Section~\ref{sec:spec-fsm}). When XOD
+enters forced holdover on \texttt{SIGUSR1}, it stops using the incoming
+offsets and steers the PHC in open loop, while \texttt{ptp4l} keeps measuring
+the offset against the grandmaster. Because \texttt{ptp4l} continues to report
+this offset every second, XOD directly records the true holdover time error
+$e(t)$. In LOCKED operation the offset noise is about 6.5\,ns RMS, which is
+negligible compared to the microsecond-level time errors reached during
+holdover.
+
+XOD has built-in support for repeatable measurements. Every tick writes a
+15-column CSV row, the output path and the model switch are set with
+\texttt{-o} and \texttt{-m}, and forced holdover is controlled from the outside
+with \texttt{SIGUSR1} and \texttt{SIGUSR2}. Because \texttt{model\_ppb} is also
+computed and logged when the model is turned off (\texttt{-m 0}), the time
+error that the model would have produced can be calculated offline from the
+same run as
+\begin{equation}
+    e_\mathrm{model}(t) = e_\mathrm{frozen}(t) + \int_{t_0}^{t} \bigl(m(\tau) - m(t_0)\bigr)\,\mathrm{d}\tau,
+    \label{eq:counterfactual}
+\end{equation}
+where $t_0$ is the start of holdover. The offline comparison of the models in
+Table~\ref{tab:model-compare} was calculated in the same way.
+
+To run multi-hour campaigns without manual supervision, I wrote a measurement
+script, \texttt{fan\_campaign.sh}. In one automated measurement run, the
+script:
+\begin{enumerate}
+    \item starts XOD with the selected model flag and output path, and checks
+    that the CSV file appears within 30\,s;
+    \item waits until XOD reaches the LOCKED state;
+    \item waits until the oscillator temperature is steady ($T_\mathrm{osc}$
+    stays within 0.3\,\textdegree C over 300\,s, which takes 600--2700\,s);
+    \item sends \texttt{SIGUSR1} and checks in the CSV file after 2.5\,s that
+    XOD has switched to forced holdover;
+    \item runs the fan excitation profile starting 60\,s after the switch;
+    \item keeps XOD in holdover for 1200\,s;
+    \item stops XOD with \texttt{SIGTERM}.
+\end{enumerate}
+
+Before starting a campaign, the script checks that \texttt{ptp4l} uses the
+\texttt{nullf} servo, no other XOD instance is running, and the fan
+controller and the thermometer are on different serial ports. Other clock
+tools (\texttt{phc2sys} or \texttt{chrony}) are not blocked, but any running
+one is recorded in \texttt{env.txt}. Each campaign saves \texttt{runs.csv},
+\texttt{ops.csv}, and \texttt{summary.txt}, together with copies of
+\texttt{config.h} and the model file, so the conditions of a run can be
+reproduced later. A second script, \texttt{ident\_run.sh}, drives the fan
+through a ramp, steps, random steps, and a validation sequence over roughly
+11.5\,h while XOD runs with the model off (\texttt{-m 0}); this run provided
+the data for the identification in Section~\ref{sec:hw-ident}.
+
+\section{Measurement campaigns}\label{sec:res-camp}
+
+Each run followed the sequence above: XOD started with the fan at its initial
+speed, locked to the grandmaster, waited until $T_\mathrm{osc}$ settled,
+switched to forced holdover, and held it for 1200\,s while a fan step started
+at $+60$\,s. Four fan profiles were tested to cover cooling, warming, and short
+thermal transients:
+\begin{description}
+    \item[\texttt{cool30}] Fan speed stepped from 0\,\% to 30\,\%, lowering
+    $T_\mathrm{osc}$ by about 9.8\,\textdegree C.
+    \item[\texttt{cool80}] Fan speed stepped from 0\,\% to 80\,\%, lowering
+    $T_\mathrm{osc}$ by about 22.5\,\textdegree C.
+    \item[\texttt{pulse30}] Fan speed set to 30\,\% from $+60$\,s to
+    $+360$\,s and then returned to 0\,\%, cooling $T_\mathrm{osc}$ by about
+    8.1\,\textdegree C before it warmed back up.
+    \item[\texttt{warm30}] Fan speed stepped down from 30\,\% to 0\,\%,
+    raising $T_\mathrm{osc}$ by about 9.8\,\textdegree C.
+\end{description}
+
+Every profile was measured in two modes: frozen holdover (\texttt{-m 0},
+using only $\bar{f}_\mathrm{PI}$) and model-compensated holdover
+(\texttt{-m 1}, using $\bar{f}_\mathrm{PI} + m(T_\mathrm{osc})$). To avoid
+bias from room temperature drift over several hours, the eight combinations of
+profile and mode were executed in a shuffled order in each round.
+
+Two full campaigns were recorded with the final version of XOD
+(Table~\ref{tab:res-campaigns}). Earlier campaigns in October (124~runs) and
+on 9~November (43~fan runs) were performed with the previous prototype; they
+showed the same overall behaviour, but all numbers reported in this chapter
+come from the two campaigns with the final implementation. All measurements
+were carried out on the test system described in Section~\ref{sec:testsystem},
+with \texttt{ptp4l} started as in Listing~\ref{lst:ptp4l-nullf}. The campaigns
+used the model \texttt{hw\_2026\_10\_01}, identified in October with the same
+structure as the model in Section~\ref{sec:hw-ident}.
+
+\begin{table}[H]
+    \centering
+    \caption{Measurement campaigns with the final version of XOD}\label{tab:res-campaigns}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{l L l l L}
+        \toprule
+        Campaign & Date (2026) & Runs (ok) & Per case & Extra telemetry \\
+        \midrule
+        \texttt{fan\_20261127\_1958} & 27 Nov 19:58 -- 28 Nov 10:29 & 24 (24) & 3 & -- \\ \addlinespace
+        \texttt{fan\_20261204\_1415} & 4 Dec 14:15 -- 23:43 & 16 (16) & 2 & \texttt{latency\_us}, \texttt{tick\_late\_us}, \texttt{temp\_osc\_raw\_c} \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Holdover performance}\label{sec:res-holdover}
+
+Figure~\ref{fig:holdover-main} compares the two holdover modes on a common
+logarithmic scale: the RMS time error over the 5~runs of each case, for all
+40~runs of both campaigns. The model keeps the error between 13 and
+49\,\textmu s after 1200\,s, while the frozen frequency reaches 0.56 to
+6.2\,ms. Figure~\ref{fig:holdover-sigma} shows the spread of the same runs as
+the mean and the $\pm1\sigma$, $\pm2\sigma$, and $\pm3\sigma$ bands over time,
+and Table~\ref{tab:holdover} gives the RMS time error at 500\,s and 1200\,s,
+together with the improvement ratio at 1200\,s.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_holdover_main.pdf}
+    \caption{RMS holdover time error over the 5~runs of each case, frozen
+        frequency vs.\ temperature model, for the four fan profiles. The grey
+        area marks the time after the fan setting changed, the dotted line the
+        100\,\textmu s level.}
+    \label{fig:holdover-main}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_holdover_sigma.pdf}
+    \caption{Mean holdover time error (black line) and its $\pm1\sigma$,
+        $\pm2\sigma$, and $\pm3\sigma$ bands over the 5~runs of each case. Note the
+        different vertical scales of the frozen and the model panels.}
+    \label{fig:holdover-sigma}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Holdover time error, RMS over the 5~runs of a case [\textmu s], both campaigns}\label{tab:holdover}
+    \input{figures/tab_holdover_all}
+\end{table}
+
+Across all four fan profiles, the oscillator model reduces the holdover time
+error by $36\times$ to $278\times$. In frozen holdover, the error is
+reproducible within about 5\,\% between the two campaigns and follows the
+temperature change with an equivalent sensitivity of about
+$-210$\,ppb/\textdegree C for the 10\,\textdegree C steps and
+$-275$\,ppb/\textdegree C for \texttt{cool80}, because the
+frequency--temperature curve is not linear. For \texttt{pulse30}, the frozen
+error stops growing once the fan turns off and the temperature returns to its
+starting value, leaving a plateau around 560\,\textmu s: the frequency
+recovers, but the accumulated phase error remains. With the model active, only
+a small bump appears when the temperature turns around.
+
+To evaluate how long the clock stays within a given time-error bound,
+Table~\ref{tab:holdover-thresh} uses the same 40 runs. In frozen holdover, the
+error exceeds 100\,\textmu s within 143--242\,s (about 1.5--3\,min after the
+fan step at $+60$\,s) and passes 1\,ms in 333--746\,s for the sustained steps.
+With the model active, none of the 20 runs reached 100\,\textmu s during the
+1200\,s holdover.
+
+\begin{table}[H]
+    \centering
+    \caption{Median time from holdover start to exceeding 100\,\textmu s
+        and 1\,ms across all 40 runs of both campaigns (5 runs per case)}\label{tab:holdover-thresh}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{l r r L}
+        \toprule
+        Profile & Frozen $>100$\,\textmu s & Frozen $>1$\,ms & Model \\
+        \midrule
+        \texttt{cool30}  & 242\,s & 743\,s & below 100\,\textmu s throughout (5/5) \\
+        \texttt{cool80}  & 143\,s & 333\,s & below 100\,\textmu s throughout (5/5) \\
+        \texttt{pulse30} & 241\,s & not exceeded & below 100\,\textmu s throughout (5/5) \\
+        \texttt{warm30}  & 221\,s & 746\,s & below 100\,\textmu s throughout (5/5) \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Looking closer at the model-compensated panels of
+Figure~\ref{fig:holdover-sigma}, the remaining error has two parts:
+\begin{description}
+    \item[Fast error component] While $T_\mathrm{osc}$ changes quickly in the
+    first 300\,s after the fan step, the model error grows to about
+    10--20\,\textmu s in every profile, and the bands are narrow, so this part
+    is repeatable.
+    \item[Slow error component] After strong cooling in \texttt{cool80}, the
+    error keeps growing slowly late in holdover (from about 6\,\textmu s RMS at
+    500\,s to 22.5\,\textmu s at 1200\,s), and the bands widen with time in
+    every profile.
+\end{description}
+
+One \texttt{warm30} run with the model ended at $-94$\,\textmu s, while the
+other four ended between $+17$ and $+38$\,\textmu s. This was the only model
+\texttt{warm30} run started directly after a \texttt{cool80} run. Before the
+switch, the PI controller added only 212\,ppb on top of the model, compared to
+352--386\,ppb in the other four runs, so the oscillator was about 150\,ppb away
+from its usual frequency, although $T_\mathrm{osc}$ had already settled. This
+behaviour is consistent with thermal hysteresis in quartz
+oscillators~\cite{vig2008, zhou2008}, which a single NTC cannot see. It also
+explains why \texttt{warm30} with the model was worse on 27~November (56.8
+vs.\ 35.5\,\textmu s). The \texttt{cool80} difference between the two dates
+(13.6 vs.\ 31.4\,\textmu s) has no such clear cause; with two or three runs per
+case, no finer comparison between the two dates can be made.
+
+\section{Operating parameters}\label{sec:res-ops}
+
+Besides holdover accuracy, the measurements also show how fast XOD locks, how
+tightly it holds the PHC while locked, and how much time and system resources
+the daemon uses. Table~\ref{tab:operating} summarises these operating
+parameters for the 4~December campaign.
+
+\begin{table}[H]
+    \centering
+    \caption{Operating parameters of XOD in the 4~December campaign}\label{tab:operating}
+    \input{figures/tab_operating}
+\end{table}
+
+The lock time, measured from the first PTP sample to entering LOCKED, had a
+median of 10\,s (8--28\,s) with the model active and 17\,s (11--160\,s) in
+frozen mode. The two very slow locks (138\,s and 160\,s) occurred in frozen
+runs started right after a \texttt{cool80} run, when $T_\mathrm{osc}$ was at
+35\,\textdegree C and warming at roughly 4\,\textdegree C/min. At that
+temperature, the oscillator frequency ramps at about 25\,ppb/s. With the PI
+controller of Section~\ref{sec:spec-control}, a frequency ramp $r$ leaves a
+steady offset of $x = r/k_i \approx 83$\,ns (measured $-86$ to $-93$\,ns),
+which lies outside the $\pm 50$\,ns lock window. Therefore, the frozen runs
+could only lock once the warming slowed below 15\,ppb/s. Under the same
+conditions, the model-compensated run in Figure~\ref{fig:lock-transient} locked
+after 18\,s: its offset decayed towards zero instead of staying near
+$-90$\,ns, because the feed-forward term $m(T_\mathrm{osc})$ followed the
+temperature ramp and the PI controller only had to correct the remaining
+error.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_lock_transient.pdf}
+    \caption{Start-up right after a \texttt{cool80} run, with the model off
+        (\texttt{-m 0}) and on (\texttt{-m 1}): offset to the grandmaster, change
+        of the PI output, and oscillator temperature.}
+    \label{fig:lock-transient}
+\end{figure}
+
+Once locked, the offset RMS over the last 300\,s before holdover was
+5.8--6.9\,ns in every run. Over the entire LOCKED phase, the RMS reached up to
+20\,ns in frozen runs due to warm-up transients, whereas with the model active
+it never exceeded 7.7\,ns.
+
+Figure~\ref{fig:latency-ccdf} shows the distribution of the sample latency in
+LOCKED and HOLDOVER. In HOLDOVER, where XOD only logs the incoming sample
+without adjusting the PHC, the median latency was 15\,\textmu s (p99
+41\,\textmu s, maximum 1.4\,ms). In LOCKED, the median rose to 329\,\textmu s
+(p99 2.5\,ms, maximum 4.9\,ms). Thus, the processing of XOD itself takes about
+15\,\textmu s, while calling \texttt{clock\_adjtime()} through the
+\texttt{ice} driver adds roughly 300\,\textmu s. The tail above 1\,ms (7.3\,\%
+of LOCKED samples, in 10 of the 16~runs) appeared only when the PHC was
+adjusted, mostly in short bursts (71\,\% of these samples directly followed
+another one), and did not depend on the mode or fan profile; finding its cause
+inside the driver is left for future work. At a 1\,s sync interval, even a
+5\,ms delay has no effect on the control loop. As noted in
+Sections~\ref{sec:spec-loop} and~\ref{sec:impl-details}, \texttt{latency\_us}
+starts at the \texttt{epoll\_wait()} wake-up, so any delay while waiting behind
+a 50\,ms serial sensor read or a timer event on the same wake-up is not
+included.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_latency_hist.pdf}
+    \caption{Distribution of the PTP sample latency in LOCKED and HOLDOVER,
+        all runs of the 4~December campaign.}
+    \label{fig:latency-ccdf}
+\end{figure}
+
+The 1\,Hz timer had a mean tick lateness of 109\,\textmu s (p99
+166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out of
+33\,851 ticks. Across all runs, XOD used 0.050--0.066\,\% of one CPU core and
+2.3--2.4\,MB of resident memory, satisfying requirement~N4.
+
+\section{Threats to validity}\label{sec:res-threats}
+
+Several limitations apply to the measurements in this chapter and should be
+kept in mind when interpreting the results:
+
+\begin{description}
+    \item[Small sample size per case] Each combination of fan profile and mode
+    was repeated three times on 27~November and twice on 4~December (five runs
+    per case in total). While this is enough to show the $36\times$ to
+    $278\times$ reduction in holdover error and the consistency of the frozen
+    baseline, finer statistical comparisons between individual profiles or
+    dates are limited by the small number of runs.
+    
+    \item[Single server and room] All experiments were run on a single host
+    with one Intel E810 network interface card in the same server room.
+    Different server chassis, airflow paths, or ambient room profiles may
+    change both the thermal coupling to the oscillator and the remaining
+    holdover error.
+    
+    \item[One oscillator, one model] The model \texttt{hw\_2026\_10\_01} was
+    identified on the same oscillator and with the same fan setup that was
+    used in these measurements. The results therefore show how well XOD
+    compensates this particular device; another oscillator needs its own
+    identification.
+    
+    \item[Thermal history between runs] Although the eight profile--mode cases
+    were shuffled in each round to reduce bias from room temperature drift,
+    consecutive runs were still coupled by the thermal memory of the
+    oscillator. As seen in the run after a deep cooling in \texttt{cool80}, the
+    crystal frequency can remain shifted by about 150\,ppb even after
+    $T_\mathrm{osc}$ has settled within 0.3\,\textdegree C, which adds scatter
+    to the following run.
+    
+    \item[Forced holdover versus real outages] All holdover tests were
+    triggered with \texttt{SIGUSR1} while the network link and the grandmaster
+    remained active. This made it possible to record the true time error
+    directly via \texttt{ptp4l}, but a real grandmaster failure or link loss
+    also involves protocol timeouts and state transitions in \texttt{ptp4l}
+    that were not exercised here.
+    
+    \item[Blind window during sensor reads] As noted in
+    Sections~\ref{sec:spec-loop} and~\ref{sec:impl-details},
+    \texttt{latency\_us} is measured from the wake-up of \texttt{epoll\_wait()}
+    to the end of sample processing. Any PTP sample arriving during the 50\,ms
+    blocking serial read waits until the read finishes, and that waiting time
+    is not visible in the latency distribution.
+\end{description}
+
+\section{Fulfilment of the requirements}\label{sec:res-req}
+
+Table~\ref{tab:res-req} compares the results with the requirements of
+Section~\ref{sec:spec-req}.
+
+\begin{table}[H]
+    \centering
+    \caption{Fulfilment of the requirements}\label{tab:res-req}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{l l L}
+        \toprule
+        ID & Status & Evidence \\
+        \midrule
+        F1 & met & LOCKED offset RMS 5.8--6.9\,ns with \texttt{ptp4l} on \texttt{nullf} (Section~\ref{sec:res-ops}) \\ \addlinespace
+        F2 & met & lock in 8--160\,s in all runs, no lock loss in the 11.5\,h identification run; \texttt{test\_fsm} \\ \addlinespace
+        F3 & partly & automatic holdover checked only by \texttt{test\_fsm} and the UPPAAL model (Section~\ref{sec:uppaal}), not in a real outage; the missing-average case found by UPPAAL is fixed in the model, but not yet in the code \\ \addlinespace
+        F4 & met & model step every second also while locked; faster locking with the model (Figure~\ref{fig:lock-transient}) \\ \addlinespace
+        F5 & met & model loaded from a \texttt{key = value} file; \texttt{test\_modelfile} \\ \addlinespace
+        F6 & met & 40 automated runs and the identification run with CSV log, forced holdover, and \texttt{-m}/\texttt{-o} (Section~\ref{sec:meas-method}) \\ \addlinespace
+        F7 & met & every run stopped with \texttt{SIGTERM} without errors \\ \addlinespace
+        N1 & met & no \texttt{linuxptp} code; to be published under the MIT licence (Section~\ref{sec:impl-pub}) \\ \addlinespace
+        N2 & met & single thread, \texttt{signalfd} instead of signal handlers (Section~\ref{sec:spec-loop}) \\ \addlinespace
+        N3 & met & 0 missed ticks of 33\,851, tick lateness max 188\,\textmu s, ticks continued without PTP samples \\ \addlinespace
+        N4 & met & CPU 0.050--0.066\,\%, memory 2.3--2.4\,MB \\ \addlinespace
+        N5 & by design & sensor and model behind separate modules (Section~\ref{sec:impl-mod}); not tested with another sensor \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+All requirements are met except two: automatic holdover (F3) was verified
+only by tests and the formal model, and portability (N5) follows from the
+module structure but was not tried with different hardware.
