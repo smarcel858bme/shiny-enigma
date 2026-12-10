@@ -10,7 +10,7 @@ A lefordított dolgozat: **[thesis.pdf](thesis.pdf)**. Ez minden push után fris
 |---|---|---|
 | 1. Introduction, PTP, linuxptp | ✅ kész | |
 | 2. The holdover problem | ✅ kész | holdover, test system, temperature sensing |
-| 3. Hammerstein–Wiener model | ⏳ folyamatban | |
+| 3. Hammerstein–Wiener model | ✅ kész | |
 | 4. XOD (FSM, UPPAAL-ellenőrzés) | ❌ hiányzik | |
 | 5. Measurements and results | ❌ hiányzik | |
 | 6. Conclusion, publication, future work | ❌ hiányzik | |
