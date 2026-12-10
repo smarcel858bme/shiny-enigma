@@ -1,0 +1,117 @@
+\chapter{Hammerstein-Wiener model}
+
+\section{Crystal oscillators}
+To understand where the cubic polynomial of the model comes from, it is worth looking at the physics of the crystal: how its piezoelectric property makes it an electrical resonator, and why its resonant frequency depends on temperature. The piezoelectric effect is the ability of certain crystals, such as quartz, to generate an electric charge when mechanically stressed and, conversely, to change shape slightly when an electric field is applied~\cite{tevesz2026mar}. Placed in the feedback path of an amplifier, the crystal acts as a high-Q resonator, so the circuit oscillates at its resonant frequency.
+\begin{figure}[htbp]
+    \centering
+    \input{figures/crystal_bvd_tikz.tex}
+    \caption{Electrical equivalent circuit of a quartz crystal (Butterworth--Van Dyke model)~\cite{tevesz2026mar, vig2008}.}
+    \label{fig:crystal-bvd}
+\end{figure}
+
+% series resonance: the reactances of L1 and C1 cancel (R1 neglected)
+\begin{equation}
+    j\omega L_1 + \frac{1}{j\omega C_1} = 0
+    \quad\Rightarrow\quad
+    \omega^2 L_1 C_1 = 1
+    \quad\Rightarrow\quad
+    f_s = \frac{1}{2\pi\sqrt{L_1 C_1}}
+    \label{eq:fs}
+\end{equation}
+Figure~\ref{fig:crystal-bvd} shows the equivalent circuit: the $R_1$--$L_1$--$C_1$ branch represents the mechanical resonance of the crystal, while $C_0$ is the capacitance of the electrodes and the package. At series resonance, the reactances of $L_1$ and $C_1$ cancel each other (neglecting $R_1$), so the frequency depends only on the physical properties of the crystal, such as its dimensions and cut (Equation~\ref{eq:fs}). To reduce the effect of the poorly controlled $C_0$, a load capacitance $C_L$ is connected in parallel with the crystal. The resulting frequency is close to $f_s$, but still slightly shifted:
+\begin{equation}
+    f_p = \frac{1}{2\pi\sqrt{L_1 C_1}}\sqrt{1+\frac{C_1}{C_0+C_L}}
+    = f_s\sqrt{1+\frac{C_1}{C_0+C_L}} \approx f_s
+    \label{eq:fp}
+\end{equation}
+Because of the difference of three orders of magnitude between $C_1$ (femtofarads) and $C_0$ and $C_L$ (picofarads), this deviation is only a few tens of ppm~\cite{tevesz2026mar}. The quality factor describes how small the losses of the resonator are:
+\begin{equation}
+    Q = \frac{2\pi f_s L_1}{R_1} = \frac{1}{R_1}\sqrt{\frac{L_1}{C_1}}
+    \label{eq:q}
+\end{equation}
+For quartz crystals, $Q$ is in the tens of thousands or even higher, so the resonance is very sharp and the frequency is very stable. Turning to the part most relevant to this thesis: temperature changes the dimensions (thermal expansion) and the elastic constants of the crystal, and therefore, according to Equation~\ref{eq:fs}, its resonant frequency~\cite{vig2008}. The resulting frequency--temperature characteristic is close to a cubic polynomial, and its exact shape is determined by the cut angle of the crystal~\cite{vig2008, zhou2008}.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_cubic_context.pdf}
+    \caption{Left: typical frequency--temperature characteristic of a quartz crystal (illustrative, after~\cite{vig2008}). Right: the characteristic measured on the E810 in the shaded temperature range, with a fitted cubic polynomial.}
+    \label{fig:cubic-context}
+\end{figure}
+Figure~\ref{fig:cubic-context} shows that the measured range lies on the descending, nearly linear part of the typical curve. The curvature is small but not zero, which is why a cubic polynomial is needed instead of a straight line.
+
+\section{Common oscillator types}
+Depending on the way we aim to solve the temperature dependency of the crystal, oscillators have different types.
+\begin{table}[H]
+    \centering
+    \caption{Types of crystal oscillators and their typical frequency stability~\cite{zhou2008, vig2008}.}
+    \label{tab:osc-types}
+    \begin{tabular}{lll}
+        \hline
+        Type & Temperature handling & Typical stability \\
+        \hline
+        XO   & none                                  & $10^{-4}$--$10^{-5}$ \\
+        TCXO & analogue or digital compensation      & $10^{-6}$--$10^{-7}$ \\
+        MCXO & microprocessor-based compensation     & $10^{-8}$ \\
+        OCXO & crystal kept at constant temperature  & $10^{-8}$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+This thesis focuses on a fifth type, the software-defined TCXO (SD-TCXO)~\cite{vozar2021, czettisch2024}. It follows the principle of the TCXO, but instead of an electronic compensation circuit, software adjusts the frequency of the PHC, based on an identified model and the readings of an external temperature sensor.
+
+
+\section{Identification of the Hammerstein--Wiener model}
+Plotting the frequency correction as a function of the oscillator temperature reveals the static characteristic of the crystal (Figure~\ref{fig:static-fit}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_static_fit.pdf}
+    \caption{Frequency correction as a function of the oscillator temperature during the identification measurement, with a fitted cubic polynomial. The zoomed-in part shows that the samples do not lie on a single line.}
+    \label{fig:static-fit}
+\end{figure}
+
+Figure~\ref{fig:static-fit} shows that using only a static polynomial is not enough: the spread of the samples around the curve indicates dynamic behaviour. The model used to describe the system consists of a linear dynamic block, followed by the cubic polynomial previously described. The linear dynamic block describes the thermal dynamics between the temperature measured by the NTC on the package and the temperature of the crystal. Since there is no input nonlinearity, this is a Wiener model, a special case of the Hammerstein--Wiener structure (Figure~\ref{fig:wiener}).
+
+\begin{figure}[H]
+    \centering
+    \input{figures/wiener_tikz.tex}
+    \caption{Structure of the identified Wiener model (Hammerstein--Wiener model without input nonlinearity).}
+    \label{fig:wiener}
+\end{figure}
+
+The model was identified with the System Identification app of MATLAB, with $n_b = 2$, $n_f = 3$, $n_k = 1$ and a cubic output polynomial; the input was the NTC temperature and the output the PI correction, with the model switched off. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps, which proved rich enough to identify all model parameters: the model fits the validation data with 97.6\,\% (Figure~\ref{fig:hw-validation}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_hw_validation.pdf}
+    \caption{Validation of the identified model on data not used for estimation: measured and simulated frequency correction (top) and their difference (bottom). The System Identification app reports a fit of 97.6\,\%.}
+    \label{fig:hw-validation}
+\end{figure}
+
+The identified linear block is:
+\begin{equation}
+    G(q) = \frac{B(q)}{F(q)}
+    = \frac{q^{-1} - 0.998725\,q^{-2}}
+    {1 - 0.997482\,q^{-1} + 0.168796\,q^{-2} - 0.169848\,q^{-3}}
+    \label{eq:g-identified}
+\end{equation}
+where $q^{-1}$ is the backward shift operator (a delay of one sample, 1\,s). Its DC gain is $0.87$, and one pole and one zero are very close to each other ($0.998748$ and $0.998725$), so they almost cancel. Therefore, $G(q)$ acts almost as a unit delay. The thermal lag of about 8--10\,s between the NTC and the crystal is mainly compensated by the 20-sample averaging of the temperature in XOD, which has a group delay of about 9.5\,s. As a consequence, the identified model is roughly equivalent to a static cubic polynomial.
+
+To check this, a reduced model without the cancelling pole--zero pair ($n_b = 1$, $n_f = 2$) was also identified. Table~\ref{tab:model-compare} compares the models offline on the validation data, using the time error after 1200\,s of holdover, started every 120\,s (66 starts).
+
+\begin{table}[H]
+    \centering
+    \caption{Offline comparison of the models on the validation data.}
+    \label{tab:model-compare}
+    \begin{tabular}{lccc}
+        \hline
+        Model & Fit & Holdover RMS & Holdover max \\
+        \hline
+        Frozen correction                         & --       & 2105\,\textmu s & 3669\,\textmu s \\
+        Wiener, $n_b = 2$, $n_f = 3$              & 97.6\,\% & 54.9\,\textmu s & 157\,\textmu s \\
+        Wiener, $n_b = 1$, $n_f = 2$              & 97.4\,\% & 62.1\,\textmu s & 144\,\textmu s \\
+        Static cubic polynomial (least squares)   & --       & 44.7\,\textmu s & 134\,\textmu s \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The two Wiener models perform similarly, and the static cubic polynomial is even slightly better, which confirms that the thermal lag is mainly handled by the input averaging in XOD.
