@@ -65,14 +65,14 @@ The state machine of XOD has three states (Figure~\ref{fig:spec-fsm}). ACQUIRE
 and LOCKED follow from F2, which requires XOD to distinguish acquisition from
 locked operation; the third state, HOLDOVER, is the most important one and
 follows from F3. The state machine reacts to two events, a PTP sample and the
-1\,Hz tick; forced holdover is switched by signals. In the figure and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
+1\,Hz tick; forced holdover is switched by signals. In the figure\todo{Ábraszámozás!} and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
 
 \begin{figure}[H]
     \centering
     \input{figures/fsm_tikz.tex}
     \caption{State diagram of XOD. Inside each state, the frequency correction $f$ written to the PHC is shown; the edges show the events and conditions of the transitions.}
     \label{fig:spec-fsm}
-\end{figure}\todo{Szép ábra ismét! :) Adj magyarázatot az egyes változókhoz, később pl.: $m$-et, $u_\mathrm{PI}$-t úgy használod, hogy nincs bevezetve, hogy mit is jelentenek.}
+\end{figure}
 
 \begin{description}
     \item[ACQUIRE] XOD starts in this state and returns to it whenever the lock is
@@ -209,7 +209,7 @@ in Table~\ref{tab:spec-fds}.
         UDS socket & the connection to \texttt{ptp4l} & \texttt{ptp4l} sends a message (normally once per second) & the TIME\_STATUS\_NP message with the offset \\
         \bottomrule
     \end{tabularx}
-\end{table}
+\end{table}\todo{Már tegnap is gondolkodtam raj-ta, aztán nem írtam le, de most mégis megemlítem: ha a \texttt{signalfd, linuxptp stb. monospaceddel van szedve}, akkor a többi \texttt{enum} és \texttt{macro} is legyen vele konzisztens (pl.: \texttt{SIGINT, TIME\_STATUS\_NP stb.})}
 
 Every time XOD wakes up, it handles one or more of the tasks shown in
 Figure~\ref{fig:spec-loop}. A signal is handled either by shutting down on
@@ -304,7 +304,7 @@ gives an overview of these interfaces.
         \qquad
         y(k) = \sum_{i} p_i\, x(k)^i
         \label{eq:hw-model}
-    \end{equation}
+    \end{equation}\todo{Az $y(k)$ nem lett bevezetve, max. rájönni lehet a szövegkörnyezetből.}
     
     \item[Configuration, signals and CSV log] Default settings are set at
     compile time in \texttt{config.h}, while the command line currently accepts

@@ -77,7 +77,7 @@ Figure~\ref{fig:static-fit} shows that using only a static polynomial is not eno
     \label{fig:wiener}
 \end{figure}
 
-The model presented in this section, \texttt{hw\_2026\_12\_08}, was identified with the System Identification app of MATLAB\todo{Ide több magyarázat kell, legalább egy képernyőkép formájában a toolbox ablakáról.}~\cite{matlabsysid}, using the data of an 11.5\,h identification run, in which XOD ran with the model switched off. The input $u$ is the oscillator temperature measured by the NTC (the 20-sample average used by XOD), and the output $y$ is the frequency correction of the PI controller, both sampled every second. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps for the fan, which proved rich enough to identify all model parameters. The first 31\,904 samples (about 8.9\,h) were used for estimation, and the remaining 151 minutes for validation.
+The model presented in this section, \texttt{hw\_2026\_12\_08}, was identified with the System Identification app of MATLAB~\cite{matlabsysid}, using the data of an 11.5\,h identification run, in which XOD ran with the model switched off. The input $u$ is the oscillator temperature measured by the NTC (the 20-sample average used by XOD), and the output $y$ is the frequency correction of the PI controller, both sampled every second. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps for the fan, which proved rich enough to identify all model parameters. The first 31\,904 samples (about 8.9\,h) were used for estimation, and the remaining 151 minutes for validation.
 
 Figure~\ref{fig:sysid} shows the settings of the estimation. The input nonlinearity is set to none, as the structure is a Wiener model. The linear block has $n_b = 2$ numerator and $n_f = 3$ denominator coefficients and an input delay of $n_k = 1$ sample (Figure~\ref{fig:sysid-linear}); the app denotes the denominator coefficients by $a_i$, which correspond to $f_i$ in Equation~\ref{eq:g-identified}. The output nonlinearity is a third-degree polynomial (Figure~\ref{fig:sysid-output}). The estimation started from zero initial conditions with the automatic search method (Figure~\ref{fig:sysid-options}) and converged in 27 iterations (Figure~\ref{fig:sysid-progress}). The quality of the model is measured by the normalised fit used by the app:
 \begin{equation}
@@ -116,7 +116,7 @@ where $\hat{y}$ is the simulated model output and $\bar{y}$ is the mean of the m
     \end{subfigure}
     \caption{Identification of the Wiener model in the System Identification app of MATLAB. The input nonlinearity is set to none, so only the linear block and the output polynomial are estimated.}
     \label{fig:sysid}
-\end{figure}
+\end{figure}\todo{Ez klassz lett! :)}
 
 \begin{figure}[H]
     \centering

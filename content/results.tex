@@ -31,7 +31,7 @@ same run as
     e_\mathrm{model}(t) = e_\mathrm{frozen}(t) + \int_{t_0}^{t} \bigl(m(\tau) - m(t_0)\bigr)\,\mathrm{d}\tau,
     \label{eq:counterfactual}
 \end{equation}
-where $t_0$ is the start of holdover\todo{Ide több magyarázat kell, szerintem értem, hogy mit szeretnél mondani, de ebbe megint benne volt, hogy tudom, hogy kb. mit kellene látnom.}. In frozen holdover, the PHC runs
+where $t_0$ is the start of holdover. In frozen holdover, the PHC runs
 with the constant frequency correction $\bar{f}_\mathrm{PI}$, and
 $e_\mathrm{frozen}(t)$ is the time error measured by \texttt{ptp4l}. With the
 model on, the frequency correction would also follow the model output $m(t)$.
@@ -142,7 +142,7 @@ together with the improvement ratio at 1200\,s.
         area marks the time after the fan setting changed, the dotted line the
         100\,\textmu s level.}
     \label{fig:holdover-main}
-\end{figure}\todo{Szép ábrák! :)}
+\end{figure}
 
 \begin{figure}[H]
     \centering
@@ -151,7 +151,7 @@ together with the improvement ratio at 1200\,s.
         $\pm2\sigma$, and $\pm3\sigma$ bands over the 5~runs of each case. Note the
         different vertical scales of the frozen and the model panels.}
     \label{fig:holdover-sigma}
-\end{figure}\todo{Szép, igényes ábrák! :) Lehet, hogy célszerűbb lenne ``\textit{time since the switch\underline{over}/time spent in holdover}''-t írni, egy kicsit sokmindent jelenthet a \textit{switch} szó, különösen hálózatos környezetben}
+\end{figure}
 
 \begin{table}[H]
     \centering
@@ -180,7 +180,7 @@ With the model active, none of the 20 runs reached 100\,\textmu s during the
 
 \begin{table}[H]
     \centering
-    \caption{Median time from the start of holdover \hl{until the time error first exceeds} 100\,\textmu s
+    \caption{Median time from the start of holdover until the time error first exceeds 100\,\textmu s
         and 1\,ms, across all 40 runs of both campaigns (5 runs per case)}\label{tab:holdover-thresh}
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{l r r L}
@@ -292,8 +292,8 @@ included.
     \label{fig:latency-ccdf}
 \end{figure}
 
-The 1\,Hz timer woke XOD up on average \hl{109\,\textmu s after its scheduled
-    time} (p99 166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out
+The 1\,Hz timer woke XOD up on average 109\,\textmu s after its scheduled
+    time (p99 166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out
 of 33\,851 ticks. Across all runs, XOD used 0.050--0.066\,\% of one CPU core and
 2.3--2.4\,MB of resident memory, satisfying requirement~N4.
 
