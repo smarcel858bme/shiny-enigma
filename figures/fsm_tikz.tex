@@ -9,15 +9,15 @@
     \node[state, initial, initial text={start}] (acq) {\textbf{ACQUIRE}\\[1pt] $f = u_\mathrm{PI} + m$};
     \node[state, right=of acq]  (lck) {\textbf{LOCKED}\\[1pt] $f = u_\mathrm{PI} + m$\\ $\bar f_\mathrm{PI}$ updated};
     \node[state, right=of lck]  (hold) {\textbf{HOLDOVER}\\[1pt] $f = \bar f_\mathrm{PI} + m$\\ set every tick};
-
+    
     \path (acq.20) edge node[lbl, above] {3 samples\\ $|x| < 50$\,ns} (lck.160);
     \path (lck.200) edge node[lbl, below] {$|x| > 1$\,\textmu s, or\\ no sample for 3\,s\\ and $\bar f_\mathrm{PI}$ not ready} (acq.340);
-
-    \path (lck) edge node[lbl, above, yshift=9mm] {no sample for 3\,s\\ or SIGUSR1 (forced),\\ if $\bar f_\mathrm{PI}$ ready} (hold);
-
+    
+    \path (lck) edge node[lbl, above, yshift=9mm] {no sample for 3\,s\\ or \texttt{SIGUSR1} (forced),\\ if $\bar f_\mathrm{PI}$ ready} (hold);
+    
     \draw[->, thick] (hold.south) -- ++(0,-20mm) -| node[lbl, pos=0.25, below]
-    {sample when not forced, or SIGUSR2} (acq.south);
-
+    {sample when not forced, or \texttt{SIGUSR2}} (acq.south);
+    
     \draw[->, thick] (acq.110) .. controls +(-2mm,14mm) and +(2mm,14mm) .. (acq.70)
     node[lbl, midway, above] {$|x| > 20$\,\textmu s: step};
 \end{tikzpicture}

@@ -27,8 +27,8 @@ non-functional ones in Table~\ref{tab:req-n}.
         F3 & On loss of PTP samples (no sample for 3\,s), XOD shall switch to holdover: $f = \bar{f}_\mathrm{PI} + m(T_\mathrm{osc})$. & Limits the drift of the PHC while the grandmaster is not available. \\ \addlinespace
         F4 & XOD shall read the oscillator temperature and step the model every second, also while locked (feed-forward). & The model is a discrete-time model identified from the PI output with $T_s = 1\,\mathrm{s}$, so it has to be stepped at the same rate. Running it while locked keeps its state current for the switch to holdover and removes the thermal frequency drift from the PI loop. \\ \addlinespace
         F5 & XOD shall load the model coefficients from a text file, so that a model can be swapped without recompiling. & Every oscillator and sensor mounting needs its own model; replacing it after a new identification must not require rebuilding XOD. \\ \addlinespace
-        F6 & XOD shall support measurements: a CSV row every second, forced holdover on and off (SIGUSR1 and SIGUSR2), model on or off (\texttt{-m}) and the output path (\texttt{-o}). & There is no one-size-fits-all model: every setup has to be identified and evaluated on its own data. In forced holdover \texttt{ptp4l} keeps measuring the offset, which gives the true time error of the holdover. \\ \addlinespace
-        F7 & XOD shall shut down cleanly on SIGINT and SIGTERM. & The log has to be complete when a measurement script stops XOD, and no socket file or open device may be left behind. \\
+        F6 & XOD shall support measurements: a CSV row every second, forced holdover on and off (\texttt{SIGUSR1} and \texttt{SIGUSR2}), model on or off (\texttt{-m}) and the output path (\texttt{-o}). & There is no one-size-fits-all model: every setup has to be identified and evaluated on its own data. In forced holdover \texttt{ptp4l} keeps measuring the offset, which gives the true time error of the holdover. \\ \addlinespace
+        F7 & XOD shall shut down cleanly on \texttt{SIGINT} and \texttt{SIGTERM}. & The log has to be complete when a measurement script stops XOD, and no socket file or open device may be left behind. \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -65,7 +65,7 @@ The state machine of XOD has three states (Figure~\ref{fig:spec-fsm}). ACQUIRE
 and LOCKED follow from F2, which requires XOD to distinguish acquisition from
 locked operation; the third state, HOLDOVER, is the most important one and
 follows from F3. The state machine reacts to two events, a PTP sample and the
-1\,Hz tick; forced holdover is switched by signals. In the figure\todo{Ábraszámozás!} and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
+1\,Hz tick; forced holdover is switched by signals. In Figure~\ref{fig:spec-fsm}\todo{Ábraszámozás!} and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
 
 \begin{figure}[H]
     \centering
@@ -102,11 +102,11 @@ The transitions are listed in Table~\ref{tab:spec-fsm}.
         LOCKED & sample, $|x| > 1$\,\textmu s & ACQUIRE & reset the counter \\ \addlinespace
         LOCKED & tick, no sample for 3\,s, $\bar f_\mathrm{PI}$ ready & HOLDOVER & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
         LOCKED & tick, no sample for 3\,s, $\bar f_\mathrm{PI}$ not ready & ACQUIRE & keep the last correction \\ \addlinespace
-        LOCKED & SIGUSR1, $\bar f_\mathrm{PI}$ ready & HOLDOVER (forced) & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
+        LOCKED & \texttt{SIGUSR1}, $\bar f_\mathrm{PI}$ ready & HOLDOVER (forced) & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
         HOLDOVER & tick & HOLDOVER & $f = \bar f_\mathrm{PI} + m$ \\ \addlinespace
         HOLDOVER & sample, not forced & ACQUIRE & -- \\ \addlinespace
         HOLDOVER & sample, forced & HOLDOVER & log the offset only \\ \addlinespace
-        HOLDOVER & SIGUSR2 & ACQUIRE & clear the forced flag \\
+        HOLDOVER & \texttt{SIGUSR2} & ACQUIRE & clear the forced flag \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -142,8 +142,8 @@ The thresholds of the state machine were chosen as follows:
 Additionally, a forced holdover mechanism has been added to make the evaluation
 of the holdover possible. In this mode XOD ignores the PTP samples but still
 logs them, so the time error of the holdover can be measured while the system
-is excited, in this case with a fan. Forced holdover is started with SIGUSR1
-and stopped with SIGUSR2.
+is excited, in this case with a fan. Forced holdover is started with \texttt{SIGUSR1}
+and stopped with \texttt{SIGUSR2}.
 
 \section{Control and holdover}\label{sec:spec-control}
 
@@ -204,16 +204,16 @@ in Table~\ref{tab:spec-fds}.
         \toprule
         File descriptor & Represents & Readable when & XOD reads \\
         \midrule
-        \texttt{signalfd} & SIGINT, SIGTERM, SIGUSR1, SIGUSR2, blocked with \texttt{sigprocmask} & a signal arrives & the signal number \\ \addlinespace
+        \texttt{signalfd} & \texttt{SIGINT}, \texttt{SIGTERM}, \texttt{SIGUSR1}, \texttt{SIGUSR2}, blocked with \texttt{sigprocmask} & a signal arrives & the signal number \\ \addlinespace
         \texttt{timerfd} & a 1\,s periodic timer on \texttt{CLOCK\_MONOTONIC} & the timer has expired & the number of expirations since the last read \\ \addlinespace
-        UDS socket & the connection to \texttt{ptp4l} & \texttt{ptp4l} sends a message (normally once per second) & the TIME\_STATUS\_NP message with the offset \\
+        UDS socket & the connection to \texttt{ptp4l} & \texttt{ptp4l} sends a message (normally once per second) & the \texttt{TIME\_STATUS\_NP} message with the offset \\
         \bottomrule
     \end{tabularx}
 \end{table}\todo{Már tegnap is gondolkodtam raj-ta, aztán nem írtam le, de most mégis megemlítem: ha a \texttt{signalfd, linuxptp stb. monospaceddel van szedve}, akkor a többi \texttt{enum} és \texttt{macro} is legyen vele konzisztens (pl.: \texttt{SIGINT, TIME\_STATUS\_NP stb.})}
 
 Every time XOD wakes up, it handles one or more of the tasks shown in
 Figure~\ref{fig:spec-loop}. A signal is handled either by shutting down on
-SIGINT or SIGTERM, or by moving into and out of forced holdover for measuring
+\texttt{SIGINT} or \texttt{SIGTERM}, or by moving into and out of forced holdover for measuring
 the holdover. The timer keeps the 1\,Hz tick alive, but also keeps track of the
 time passed since starting the daemon with the number of expirations, so a late
 tick is not lost. This matters because the timer also handles the
@@ -305,13 +305,14 @@ gives an overview of these interfaces.
         y(k) = \sum_{i} p_i\, x(k)^i
         \label{eq:hw-model}
     \end{equation}\todo{Az $y(k)$ nem lett bevezetve, max. rájönni lehet a szövegkörnyezetből.}
+    where $x(k)$ is the output of the linear block (Figure~\ref{fig:wiener}), and $y(k)$ is the output of the model, the predicted frequency correction, which is used as $m$.
     
     \item[Configuration, signals and CSV log] Default settings are set at
     compile time in \texttt{config.h}, while the command line currently accepts
     \texttt{-o <csv>} for the output file and \texttt{-m 0|1} to turn the model
-    on or off (F6). Signals are read through \texttt{signalfd} (N2): SIGUSR1
+    on or off (F6). Signals are read through \texttt{signalfd} (N2): \texttt{SIGUSR1}
     turns forced holdover on (only from LOCKED when $\bar{f}_\mathrm{PI}$ is
-    ready), SIGUSR2 turns it off and goes back to ACQUIRE, and SIGINT or SIGTERM
+    ready), \texttt{SIGUSR2} turns it off and goes back to ACQUIRE, and \texttt{SIGINT} or \texttt{SIGTERM}
     exits cleanly (F7). Every tick, XOD writes a 15-column CSV line:
     \texttt{time\_unix\_s}, \texttt{state}, \texttt{forced}, \texttt{offset\_ns},
     \texttt{n\_samples}, \texttt{freq\_ppb}, \texttt{pi\_ppb}, \texttt{model\_ppb},
@@ -379,7 +380,7 @@ file.
 Since XOD runs as a background daemon, errors are handled differently depending
 on whether they happen during start-up or in the main loop:
 \begin{description}
-    \item[Start-up errors] If\todo{\textit{(up)on/during the process of opening.../in the progress of opening...}} an error occurs while opening the PHC, binding the
+    \item[Start-up errors] If\todo{\textit{(up)on/during the process of opening.../in the progress of opening...}} an error occurs upon opening the PHC, binding the
     UDS socket, connecting to the temperature sensor, or parsing the model file, XOD
     logs an error message to \texttt{stderr}, closes what was already opened,
     and exits with a non-zero status. Running without a valid clock or model
@@ -389,7 +390,7 @@ on whether they happen during start-up or in the main loop:
     XOD logs a warning and keeps the last valid temperature value for the model
     step. Similarly, if \texttt{ptp4l} is restarted and sending a subscription
     packet fails temporarily, XOD retries on the next 1\,Hz tick.
-    \item[Clean-up] On exit (either after an error or on SIGINT/SIGTERM),
+    \item[Clean-up] On exit (either after an error or on \texttt{SIGINT}/\texttt{SIGTERM}),
     \texttt{xod.c} flushes and closes the CSV file, closes the open file
     descriptors, and unlinks \texttt{/var/run/xod.<pid>} so no stale socket
     remains on disk.
@@ -465,7 +466,7 @@ because the XOD binary had not been rebuilt after a change; since then,
 \texttt{-o} and \texttt{-m} options.
 
 \subsection{Formal verification of the state machine}\label{sec:uppaal}
-Verifying the state machine of XOD by testing alone is difficult because of the rare occurrence of holdover, therefore I modelled it with timed automata in UPPAAL~\cite{behrmann2004uppaal} and checked its properties with model checking. This shows that, for every possible order of events, the abstracted state machine cannot reach the unwanted states described by the queries. For this to work, I had to model not just XOD, but also \texttt{ptp4l}, the 1\,Hz timer, and the operator, who sends the signals. The model therefore consists of four timed automata. The \emph{Timer} sends a \texttt{tick} every second (clock $t$). \emph{Ptp4l} sends at most one sample per second (clock $s$, the time since the last sample) and can stop sending samples at any time, which models an outage. The \emph{Operator} can send SIGUSR1 or SIGUSR2 at most once per second (clock $o$). \emph{XodFsm} has the three states of Figure~\ref{fig:spec-fsm}. The offset of a sample is abstracted into four classes by the thresholds of the state machine: below 50\,ns, 50\,ns--1\,\textmu s, 1--20\,\textmu s and above 20\,\textmu s. The PI controller and the model are not part of the abstraction, because they do not influence the transitions; only the counters of good samples, of the seconds without a sample, and of the averaged samples ($n$, saturated at 50) are kept, so the state space is finite. Once these were done, I designed nine queries to check the reaction of the daemon to the possible situations. In the query language of UPPAAL, \texttt{A[]}~$\varphi$ requires $\varphi$ to hold in every reachable state, and \texttt{E<>}~$\varphi$ requires at least one reachable state in which $\varphi$ holds. One of the queries (Q3) revealed an actual error; its shortest counterexample is shown in Figure~\ref{fig:q3-trace}.
+Verifying the state machine of XOD by testing alone is difficult because of the rare occurrence of holdover, therefore I modelled it with timed automata in UPPAAL~\cite{behrmann2004uppaal} and checked its properties with model checking. This shows that, for every possible order of events, the abstracted state machine cannot reach the unwanted states described by the queries. For this to work, I had to model not just XOD, but also \texttt{ptp4l}, the 1\,Hz timer, and the operator, who sends the signals. The model therefore consists of four timed automata. The \emph{Timer} sends a \texttt{tick} every second (clock $t$). \emph{Ptp4l} sends at most one sample per second (clock $s$, the time since the last sample) and can stop sending samples at any time, which models an outage. The \emph{Operator} can send \texttt{SIGUSR1} or \texttt{SIGUSR2} at most once per second (clock $o$). \emph{XodFsm} has the three states of Figure~\ref{fig:spec-fsm}. The offset of a sample is abstracted into four classes by the thresholds of the state machine: below 50\,ns, 50\,ns--1\,\textmu s, 1--20\,\textmu s and above 20\,\textmu s. The PI controller and the model are not part of the abstraction, because they do not influence the transitions; only the counters of good samples, of the seconds without a sample, and of the averaged samples ($n$, saturated at 50) are kept, so the state space is finite. Once these were done, I designed nine queries to check the reaction of the daemon to the possible situations. In the query language of UPPAAL, \texttt{A[]}~$\varphi$ requires $\varphi$ to hold in every reachable state, and \texttt{E<>}~$\varphi$ requires at least one reachable state in which $\varphi$ holds. One of the queries (Q3) revealed an actual error; its shortest counterexample is shown in Figure~\ref{fig:q3-trace}.
 
 \begin{figure}[H]
     \centering

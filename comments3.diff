@@ -1,0 +1,218 @@
+diff --git a/content/abstract.tex b/content/abstract.tex
+index 0f95526..e5b878a 100644
+--- a/content/abstract.tex
++++ b/content/abstract.tex
+@@ -3,16 +3,16 @@
+ 
+ \selecthungarian
+ 
+-\chapter*{Kivonat}\addcontentsline{toc}{chapter}{Kivonat}
+-
+-Számos elosztott rendszer, a mobilhálózatoktól a tőzsdei kereskedésig, olyan számítógépekre épül, amelyek órái mikroszekundumos pontossággal megegyeznek. Linux szervereken ezt általában a Precision Time Protocol biztosítja, amely a hálózati kártya óráját egy referenciaórához szabályozza. Ha a referencia elvész, az órának a saját kristályoszcillátorára kell hagyatkoznia, amelynek frekvenciája a hőmérséklettől függ, így az időhiba percek alatt ezredmásodpercekre nőhet. Korábbi munkák felvetették, hogy ez a frekvenciaváltozás szoftveresen kompenzálható, de a szabványos Linux eszközök mellett működő megoldás eddig hiányzott. A szakdolgozatban megmutatom, hogy egy kis erőforrásigényű démon, amely egy identifikált modell segítségével az oszcillátor hőmérsékletéből becsüli annak frekvenciáját, húsz perc referencia nélküli működés alatt száz mikroszekundum alatt tartja az időhibát, ami egy-két nagyságrenddel jobb, mint az utolsó frekvenciakorrekció megtartása. A démon a meglévő szinkronizációs szoftver mellett fut, elhanyagolható processzoridőt használ, állapotgépét pedig formális verifikációval ellenőriztem, amely egy ritka indítási hibát is feltárt, ezt a hibát javítottam. Az eredmények azt mutatják, hogy hagyományos szerverek is áthidalhatják az időreferencia rövid kieséseit hőmérséklet-szabályozott oszcillátor nélkül.
++\chapter*{Kivonat}\addcontentsline{toc}{chapter}{Kivonat}\todo{Jó lett, a végét gondold végig még egyszer, az utolsó két mondatot szerintem érdemes átfogalmazni, hogy jobban átjöjjön a lényeg.}\noindent
++%
++Számos elosztott rendszer, a mobilhálózatoktól a tőzsdei kereskedésig, olyan számítógépekre épül, amelyek órái mikroszekundumos pontossággal megegyeznek. Linux szervereken ezt általában a Precision Time Protocol biztosítja, amely a hálózati kártya óráját egy referenciaórához szabályozza. Ha a referencia elvész, az órának a saját kristályoszcillátorára kell hagyatkoznia, amelynek frekvenciája a hőmérséklettől függ, így az időhiba percek alatt ezredmásodpercekre nőhet. Korábbi munkák felvetették, hogy ez a frekvenciaváltozás szoftveresen kompenzálható, de a szabványos Linux eszközök mellett működő megoldás eddig hiányzott. A szakdolgozatban megmutatom, hogy egy kis erőforrásigényű démon, amely egy identifikált modell segítségével az oszcillátor hőmérsékletéből becsüli annak frekvenciáját, húsz perc referencia nélküli működés alatt száz mikroszekundum alatt tartja az időhibát, ami egy-két nagyságrenddel jobb, mint az \todo{Itt van egy logikai ugrás, ezt a mondatot gondold még egyszer végig.}utolsó frekvenciakorrekció megtartása. A démon a meglévő szinkronizációs szoftver mellett fut, elhanyagolható processzoridőt használ, állapotgépét pedig formális verifikációval ellenőriztem, amely egy ritka indítási hibát is feltárt, \todo{A végét fogalmazd át, ez a mondat a mondatkígyók egyik példája lett.}ezt a hibát javítottam. Az eredmények azt mutatják, hogy hagyományos szerverek is áthidalhatják az időreferencia rövid kieséseit hőmérséklet-szabályozott oszcillátor nélkül.
+ 
+ \vfill
+ \selectenglish
+ 
+-\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+-
+-Many distributed systems, from mobile networks to financial trading, rely on computers whose clocks agree to within microseconds. On Linux servers, this agreement is usually maintained by the Precision Time Protocol, which steers a clock on the network card towards a reference clock. When the reference is lost, the clock has to rely on its own crystal oscillator, whose frequency depends on temperature, so the time error can grow to milliseconds within minutes. Earlier work suggested that this drift can be compensated in software, but a solution working alongside the standard Linux tools was missing. Here I show that a lightweight daemon, which predicts the frequency of the oscillator from its temperature using an identified model, keeps the time error below a hundred microseconds during twenty minutes without a reference, one to two orders of magnitude better than keeping the last frequency correction. The daemon runs alongside the existing synchronisation software, uses a negligible share of the processor, and its state machine was checked with formal verification, which also revealed and helped fix a rare error at start-up. These results suggest that ordinary servers can bridge short outages of the time reference without temperature-controlled oscillators.
++\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}\todo{Jó lesz, a nyelvtani részleteken túl kb. ugyanazok a meglátásaim, mint a magyar esetében.}\noindent
++%
++Many distributed systems, from mobile networks to financial trading, rely on computers whose clocks \todo{Inkább \textit{must be matched with a better than microsecond precision}. Ez egy követelmény, amit teljesíteni kell, nem pedig egy alapállapot.}agree to within microseconds. On Linux servers, this agreement is usually maintained by the Precision Time Protocol, which steers a clock on the network card towards a reference clock. When the reference is lost, the clock has to rely on its own crystal oscillator, whose frequency depends on temperature, so the time error can grow to milliseconds within minutes. Earlier work suggested that this drift can be \todo{compensated \textit{for}}compensated in software, but a solution working alongside the standard Linux tools was missing. Here I show that a lightweight daemon, which predicts the frequency of the oscillator \todo{Inkább \textit{based} on its temperature}from its temperature using an identified model, keeps the time error below a hundred microseconds \todo{Ez egy kicsit mást jelent, amit írtál, nem inkább ilyenre gondolsz? \textit{keeps the time error below a few hundred microseconds after having the reference lost for twenty minutes/while operating without a reference for twenty minutes/after operation without a reference for twenty minutes}}during twenty minutes without a reference, one to two\todo{Ez így szerintem túl specifikus, inkább írd úgy, hogy ``akár két nagyságrendnyi javítás is elérhető''} orders of magnitude better than keeping the last frequency correction\todo{Itt ugyanaz a logikai ugrás van, mint a magyarban.}. The daemon runs alongside the existing synchronisation software, \todo{``uses a negligible share of the processor'': ez így nagyon mást jelent, valójában senki nem a processzoron osztozik, hanem a végrehajtási időn; úgy kellene módosítani, hogy a mondat ezt fejezze ki (a magyarban helyesen \textit{processzoridőt} írtál)}uses a negligible share of the processor, and its state machine was checked with\todo{using/via/through etc.} formal verification, which also revealed and helped fix a rare\todo{Ez a mondat azt jelenti, hogy a formális verifikáció indításakor megjelenő hibát javítottad, de te egy \textit{start-up error}t javítottál.} error at start-up. \todo{Ez a mondat nagyon keveset mond ahhoz képest, hogy az abstract többi része mennyire részletes. Itt többet ki kellene fejezni abból, hogy ehhez bizony szükség van a te megoldásodra. Nagyon általános a mondat.}These results suggest that ordinary servers can bridge short outages of the time reference without temperature-controlled oscillators.
+ 
+ \vfill
+ \selectthesislanguage
+diff --git a/content/conclusion.tex b/content/conclusion.tex
+index 3750f31..209fa50 100644
+--- a/content/conclusion.tex
++++ b/content/conclusion.tex
+@@ -2,13 +2,13 @@
+ 
+ \section{Summary}\label{sec:concl-summary}
+ 
+-The question posed at the beginning of this thesis was whether the frequency drift of the crystal oscillator of a network interface card (NIC) can be compensated in software on a Linux server, alongside \texttt{linuxptp}. The measurements show that it can. To achieve this, I specified and implemented XOD, a single-threaded, \texttt{epoll}-based daemon in C, which disciplines the PHC of the NIC using the offsets reported by \texttt{ptp4l} while locked, and keeps the frequency during holdover with a temperature model identified on the same oscillator.
++The question posed at the beginning of this thesis was whether the frequency drift of the crystal oscillator of a network interface card (NIC) can be compensated in software on a Linux server, alongside \texttt{linuxptp}. The measurements show that it can. To achieve this, I specified and implemented XOD, a single-threaded\todo{A \textit{threaded} kicsit mást jelent, \textit{a metal pole can be threaded}, ha az egy menetes szár; \textit{single thread}}, \texttt{epoll}-based daemon in C, which disciplines the PHC of the NIC using the offsets reported by \texttt{ptp4l} while locked, and keeps the frequency during holdover with a temperature model identified on the same oscillator.
+ 
+ The identified Wiener model fits the validation data with 97.6\,\%. The offline comparison in Section~\ref{sec:hw-ident} showed that its linear block acts almost as a unit delay, because the 20-sample averaging of the temperature in XOD delays the NTC signal by about as much as the crystal lags behind it. A reduced model and a static cubic polynomial performed similarly, so a simpler model would also be sufficient for this oscillator.
+ 
+-Across two automated measurement campaigns with 40~runs and 20~minutes of holdover under fan-driven temperature changes, the model reduced the RMS time error from 0.56--6.2\,ms (frozen frequency) to 13--49\,\textmu s, an improvement of 36$\times$ to 278$\times$. None of the 20 model-compensated runs exceeded 100\,\textmu s during holdover, whereas the uncompensated runs crossed this level after a median of 143--242\,s. In locked operation, XOD kept the offset RMS at 5.8--6.9\,ns with zero missed 1\,Hz ticks, while using 0.05--0.07\,\% of one CPU core and 2.3--2.4\,MB of memory.
++Across two automated measurement campaigns with 40~runs and 20~minutes of holdover under fan-driven temperature changes, the model reduced the RMS time error from 0.56--6.2\,ms (frozen frequency) to 13--49\,\textmu s, an improvement of 36$\times$ to 278$\times$\todo{Ez nnem túl angolos, ezt egy picit másképp kellen fogalmazni, pl.: \textit{...translating to a/indicating a 36 times improvement...}}. None of the 20 model-compensated runs exceeded 100\,\textmu s during holdover, whereas the uncompensated runs crossed this level after a median of 143--242\,s. In locked operation, XOD kept the offset RMS at 5.8--6.9\,ns with zero missed 1\,Hz ticks, while using 0.05--0.07\,\% of one CPU core and 2.3--2.4\,MB of memory.
+ 
+-The formal verification of the state machine with UPPAAL found a case in which automatic holdover can start before the average of the PI output is ready. The fix was added to both the model and the code, where a new unit test reproduces the counterexample; with the fix, all nine properties are satisfied. As detailed in Section~\ref{sec:res-req}, all requirements are met except two: automatic holdover (F3) was verified only by tests and the formal model, not by a real outage, and portability (N5) follows from the module structure but was not tried with different hardware.
++The formal verification of the state machine with UPPAAL found a case in which automatic holdover can start before the average of the PI output is ready. The fix was added to both the model and the code, where a new unit test reproduces the counterexample; with the fix, all nine properties are satisfied. As detailed in Section~\ref{sec:res-req}, all requirements are met except two: automatic holdover (F3) was verified only by tests and the formal model, not by a real outage, and portability (N5) follows from the module structure but was not tried\todo{\textit{evaluated/tested} etc.} with different hardware.
+ 
+ \section{Future work}\label{sec:concl-future}
+ 
+diff --git a/content/holdover.tex b/content/holdover.tex
+index fc0f8aa..462a65e 100644
+--- a/content/holdover.tex
++++ b/content/holdover.tex
+@@ -10,7 +10,7 @@ As Listing~\ref{lst:ptp4l-nullf} showed, the clock drifts without an accurate ti
+     \caption{Holdover without temperature compensation. (a) The oscillator cools down by about 10\,\textdegree C after the fan is switched on. (b) The time error grows to 1.8\,ms in 20 minutes, because the last frequency correction is no longer valid.}
+     \label{fig:holdover-problem}
+ \end{figure}
+-When the reference is lost, the simplest solution is to keep the frequency correction of the PHC at its last value, which was determined by the servo while the clock was still synchronised. This compensates the frequency error of the oscillator well, as long as the temperature does not change. However, Figure~\ref{fig:holdover-problem} shows that when the crystal cools down, its frequency changes, so the last correction is no longer valid and the time error grows quickly. XOD\todo{XOD: valahogy meg kellene magya-rázni, hogy miért hívod XOD-nak} is built to improve the performance during holdover with the SD-TCXO approach~\cite{vozar2022, czettisch2024}, using a model identified between the oscillator temperature and the frequency correction.
++When the reference is lost, the simplest solution is to keep the frequency correction of the PHC at its last value, which was determined by the servo while the clock was still synchronised. This compensates the frequency error of the oscillator well, as long as the temperature does not change. However, Figure~\ref{fig:holdover-problem} shows that when the crystal cools down, its frequency changes, so the last correction is no longer valid and the time error grows quickly. XOD is built to improve the performance during holdover with the SD-TCXO approach~\cite{vozar2022, czettisch2024}, using a model identified between the oscillator temperature and the frequency correction.
+ 
+ 
+ \section{Test system}
+@@ -48,7 +48,7 @@ During the measurements, \texttt{ptp4l} only serves as a measurement tool: it re
+ \section{Temperature sensing}
+ \label{sec:temp-sensing}
+ 
+-The simplest solution would be to use the temperature sensor that is already built into the network card. The copper layers of a multilayer PCB conduct heat very well, so the connection between the temperature of the E810 controller and the oscillator could be described with a dynamic thermal model. However, the value provided by the firmware of the card is an integer, so its resolution is not high enough. To understand the problem, the source code of the \texttt{ice} driver of the Linux kernel was examined~\cite{iceDriver}.
++The simplest solution would be to use the temperature sensor that is already built into the network card. The copper layers of a multilayer PCB conduct heat very well, so the connection between the temperature of the E810 controller and the oscillator could be described with a \todo{Szerintem nem feltétlen kell megemlíteni, hogy ez egy dinamikus termikus rendszer, mert utána ezt az információt sehol sem használod. Ha nem így van, csak én siklottam át valamin, akkor, persze, szólj.}dynamic thermal model. However, the value provided by the firmware of the card is an integer, so its resolution is not high enough. To understand the problem, the source code of the \texttt{ice} driver of the Linux kernel was examined~\cite{iceDriver}.
+ 
+ The driver requests the reading of the internal sensor of the E810 controller from the firmware, and converts it to the millidegree format expected by the Linux kernel with the following macro:
+ 
+diff --git a/content/hw_model.tex b/content/hw_model.tex
+index 641fb71..a40f0ef 100644
+--- a/content/hw_model.tex
++++ b/content/hw_model.tex
+@@ -77,7 +77,7 @@ Figure~\ref{fig:static-fit} shows that using only a static polynomial is not eno
+     \label{fig:wiener}
+ \end{figure}
+ 
+-The model presented in this section, \texttt{hw\_2026\_12\_08}, was identified with the System Identification app of MATLAB\todo{Ide több magyarázat kell, legalább egy képernyőkép formájában a toolbox ablakáról.}~\cite{matlabsysid}, using the data of an 11.5\,h identification run, in which XOD ran with the model switched off. The input $u$ is the oscillator temperature measured by the NTC (the 20-sample average used by XOD), and the output $y$ is the frequency correction of the PI controller, both sampled every second. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps for the fan, which proved rich enough to identify all model parameters. The first 31\,904 samples (about 8.9\,h) were used for estimation, and the remaining 151 minutes for validation.
++The model presented in this section, \texttt{hw\_2026\_12\_08}, was identified with the System Identification app of MATLAB~\cite{matlabsysid}, using the data of an 11.5\,h identification run, in which XOD ran with the model switched off. The input $u$ is the oscillator temperature measured by the NTC (the 20-sample average used by XOD), and the output $y$ is the frequency correction of the PI controller, both sampled every second. In the project laboratory, I designed an excitation sequence of slow ramps, steps and random steps for the fan, which proved rich enough to identify all model parameters. The first 31\,904 samples (about 8.9\,h) were used for estimation, and the remaining 151 minutes for validation.
+ 
+ Figure~\ref{fig:sysid} shows the settings of the estimation. The input nonlinearity is set to none, as the structure is a Wiener model. The linear block has $n_b = 2$ numerator and $n_f = 3$ denominator coefficients and an input delay of $n_k = 1$ sample (Figure~\ref{fig:sysid-linear}); the app denotes the denominator coefficients by $a_i$, which correspond to $f_i$ in Equation~\ref{eq:g-identified}. The output nonlinearity is a third-degree polynomial (Figure~\ref{fig:sysid-output}). The estimation started from zero initial conditions with the automatic search method (Figure~\ref{fig:sysid-options}) and converged in 27 iterations (Figure~\ref{fig:sysid-progress}). The quality of the model is measured by the normalised fit used by the app:
+ \begin{equation}
+@@ -116,7 +116,7 @@ where $\hat{y}$ is the simulated model output and $\bar{y}$ is the mean of the m
+     \end{subfigure}
+     \caption{Identification of the Wiener model in the System Identification app of MATLAB. The input nonlinearity is set to none, so only the linear block and the output polynomial are estimated.}
+     \label{fig:sysid}
+-\end{figure}
++\end{figure}\todo{Ez klassz lett! :)}
+ 
+ \begin{figure}[H]
+     \centering
+diff --git a/content/introduction.tex b/content/introduction.tex
+index aa0c067..7b34c4a 100644
+--- a/content/introduction.tex
++++ b/content/introduction.tex
+@@ -22,17 +22,17 @@
+ 
+ 
+ %----------------------------------------------------------------------------
+-\chapter{\bevezetes}\todo{Jó lett, egy első verziónak jó lesz, kérlek, még finomíts rajta. Most még azt érzem rajta, hogy gyorsan össze lett dobva valami, de igazán még nem lett átgondolva. Ezt légyszíves tedd meg.}
++\chapter{\bevezetes}\todo{Sokkal jobb, gördülékenyebb!}
+ %----------------------------------------------------------------------------
+ Many modern systems are distributed: their parts run on different machines, but they must act together as a single system. For this, the machines have to agree not only on what happened, but also on when it happened, so many of them need a common sense of time. These systems usually communicate over Ethernet networks, and the same network that carries their data can also be used to distribute this common time.
+ 
+-How accurate this common time has to be depends on the application. In 5G networks, the clock of each base station must be within $\pm$1.5\,\textmu s of a common reference, otherwise neighbouring cells interfere with each other~\cite{g8271}. In the European Union, high-frequency traders must keep their clocks within 100\,\textmu s of UTC~\cite{rts25}. Similar requirements appear in the power grid and in industrial automation, where the measurements and control actions of distant devices have to be aligned in time.
++How accurate this common time has to be depends on the application. In 5G networks, the clock of each base station must be within $\pm$1.5\,\textmu s of a common reference, otherwise neighbouring cells interfere with each other~\cite{g8271}. In the European Union, high-frequency traders must keep their clocks within 100\,\textmu s of UTC~\cite{rts25}. Similar requirements appear in the power grid\todo{\textit{...power grid..., ...idustrial automation...}: alá kell támasztani irodalmi hivatkozással} and in industrial automation, where the measurements and control actions of distant devices have to be aligned in time.
+ 
+-The widely used Network Time Protocol (NTP) timestamps its packets in software, which limits its accuracy to the millisecond range; for the requirements above, the Precision Time Protocol (PTP, IEEE 1588) is used, which reaches the sub-microsecond range with timestamps taken in hardware~\cite{ieee1588}. On Linux servers, PTP is usually implemented by \texttt{ptp4l} of the \texttt{linuxptp} suite. \texttt{ptp4l} steers the PTP Hardware Clock (PHC), a hardware clock in the Network Interface Card (NIC), towards the time of a reference clock, the grandmaster. Between two corrections, the PHC is driven by the crystal oscillator of the NIC, so the quality of this oscillator determines how quickly the clock drifts away when it is not corrected.
++The widely used Network Time Protocol (NTP)\todo{\textit{NTP}: hivatkozz a szabványra} timestamps its packets in software, which limits its accuracy to the millisecond range; for the requirements above, the Precision Time Protocol (PTP, IEEE 1588) is used, which reaches the sub-microsecond range with timestamps taken in hardware~\cite{ieee1588}. On Linux servers, PTP is usually implemented by \texttt{ptp4l} of the \texttt{linuxptp}\todo{linuxptp: hivatkozz vagy a repora, vagy egy cikkre} suite. \texttt{ptp4l} steers the PTP Hardware Clock (PHC), a hardware clock in the Network Interface Card (NIC), towards the time of a reference clock, the grandmaster. Between two corrections, the PHC is driven by the crystal oscillator of the NIC, so the quality of this oscillator determines how quickly the clock drifts away when it is not corrected.
+ 
+-This becomes critical when the reference is lost, for example because the grandmaster loses its Global Navigation Satellite System (GNSS) signal or the network connection breaks. In this case, the clock has to operate in a mode called holdover, in which it can only rely on its own crystal oscillator. The frequency of this oscillator depends on temperature, so a change in the airflow or the load of the server is enough to make the clock drift. In one of my measurements, the time error grew to 1.8\,ms in 20 minutes after the NIC was cooled down, which is far beyond the requirements above.
++This becomes critical when the reference is lost, for example because the grandmaster loses its Global Navigation Satellite System (GNSS) signal or the network connection breaks. In this case, the clock has to operate in a mode called holdover, in which it can only rely on its own crystal oscillator. The frequency of this oscillator \todo{Ez is előzetes tudás, amit mások már kikutattak, be kell hivatkozni}depends on temperature, so a \todo{Itt van egy logikai ugrás, kimaradt egy láncszem: miért befolyásolják ezek a folyamatok a kristály hőmérsékletét, nincs elszeparálva tán?}change in the airflow or the load of the server is enough to make the clock drift. In one of my measurements, the time error grew to 1.8\,ms in 20 minutes after the NIC was cooled down, which is far beyond the requirements above.
+ 
+-In this thesis, I present XOD (Crystal Oscillator Daemon, where XO is the usual abbreviation of a crystal oscillator), a daemon that implements the software-defined temperature-compensated crystal oscillator (SD-TCXO) approach on Linux servers and works alongside \texttt{linuxptp} instead of replacing it. While the reference is available, XOD disciplines the PHC using the offsets reported by \texttt{ptp4l}; during holdover, it compensates the temperature dependence of the oscillator with a Hammerstein--Wiener model, identified from the temperature measured on the oscillator. The SD-TCXO approach has already been studied in earlier works~\cite{vozar2022, czettisch2024}; this thesis continues my project laboratory work and turns it into a complete daemon, whose state machine was also verified formally. In my measurements, XOD reduced the time error after 20 minutes of holdover by a factor of 36--278, keeping it below 100\,\textmu s.
++In this thesis, I present XOD (Crystal Oscillator Daemon, where XO is the usual abbreviation of a crystal oscillator), a daemon that implements the software-defined temperature-compensated crystal oscillator (SD-TCXO) approach on Linux servers and works alongside \texttt{linuxptp} instead of replacing it. While the \todo{Sok lett egy kicsit a referencia, miről is van itt pontosan szó? (\textit{time} reference?) [Mármint értem, hogy mit szeretnél mondani.]}reference is available, XOD disciplines the PHC using the offsets reported by \texttt{ptp4l}; during holdover, it compensates the temperature dependence of the oscillator with a Hammerstein--Wiener model, identified from the temperature measured on the oscillator. The SD-TCXO approach has already been studied in earlier works~\cite{vozar2022, czettisch2024}; this thesis continues my project laboratory work and turns it into a complete daemon, whose state machine was also verified formally. In my measurements, XOD reduced the time error after 20 minutes of holdover by a factor of 36--278, keeping it below 100\,\textmu s.
+ 
+ The thesis is organised as follows. Chapter~2 introduces the background: the operation of PTP and the \texttt{linuxptp} suite. Chapter~3 describes the holdover problem, the test system and the temperature sensing. Chapter~4 explains the temperature dependence of crystal oscillators and the identification of the Hammerstein--Wiener model. Chapter~5 presents the design and implementation of XOD, including the verification of its state machine with UPPAAL. Chapter~6 evaluates XOD with measurements, and Chapter~7 concludes the thesis and outlines future work.
+ 
+@@ -59,7 +59,7 @@ XOD only uses $\theta$; $d$ appears as \texttt{path delay} in the output of \tex
+ Once $\theta$ is determined, the PHC can be disciplined accordingly, steering it towards the accurate time of the grandmaster clock. \texttt{ptp4l} offers several servos for this; this work focuses on the PI controller.
+ 
+ \section{linuxptp}
+-An implementation of the IEEE 1588 protocol for Linux devices is the \texttt{linuxptp} software bundle, which is widely used, open source and well maintained~\cite{linuxptp}. XOD depends on \texttt{ptp4l}, since it gets the offset values through a Unix domain socket (UDS) and applies the frequency correction based on that value in normal operation. This is possible because \texttt{ptp4l} offers a management interface on this socket, which the \texttt{pmc} program of the bundle uses to communicate with it. However, \texttt{linuxptp} is licensed under the GPL: if XOD reused any of its source code, for example the message handling of \texttt{pmc}, XOD would also have to be published under the GPL. Communicating with a running \texttt{ptp4l} through its socket is generally not considered to create a derivative work; only reusing its code is. Since I intended to publish XOD under the more permissive MIT licence, I wrote the encoding and decoding of the management messages myself, without using any code from \texttt{linuxptp} (Section~\ref{sec:spec-if}).\textcolor{purple}{??} Apart from this separation in the source code, the two programs work closely together, and to use XOD it is crucial to understand some parameters of \texttt{ptp4l}, such as the servo. \texttt{ptp4l} can be started with multiple servos, but in this case \texttt{--clock\_servo nullf} is required, since it does not apply any correction to the PHC of the interface it is running on, so XOD is free to control it~\cite{ptp4lman}. Essentially, \texttt{ptp4l} serves as a measurement device, since it already implements all the IEEE 1588 messages. An example of the output of \texttt{ptp4l} is shown below with the \texttt{nullf} servo.
++An implementation of the IEEE 1588 protocol for Linux devices is the \texttt{linuxptp} software bundle, which is widely used, open source and well maintained~\cite{linuxptp}. XOD depends on \texttt{ptp4l}, since it gets the offset values through a Unix domain socket (UDS) and applies the frequency correction based on that value in normal operation. This is possible because \texttt{ptp4l} offers a management interface on this socket, which the \texttt{pmc} program of the bundle uses to communicate with it. However, \texttt{linuxptp} is licensed under the GPL: if XOD reused any of its source code, for example the message handling of \texttt{pmc}, XOD would also have to be published under the GPL. Communicating with a running \texttt{ptp4l} through its socket is generally not considered to create a derivative work; only reusing its code is. Since I intended to publish XOD under the more permissive MIT licence, I wrote the encoding and decoding of the management messages myself, without using any code from \texttt{linuxptp} (Section~\ref{sec:spec-if}). Apart from this separation in the source code, the two programs work closely together, and to use XOD it is crucial to understand some parameters of \texttt{ptp4l}, such as the servo. \texttt{ptp4l} can be started with multiple servos, but in this case \texttt{--clock\_servo nullf} is required, since it does not apply any correction to the PHC of the interface it is running on, so XOD is free to control it~\cite{ptp4lman}. Essentially, \texttt{ptp4l} serves as a measurement device, since it already implements all the IEEE 1588 messages. An example of the output of \texttt{ptp4l} is shown below\todo{Ide jöjjön igye hivatkozás a logra, nem véletlenül van neki sorszáma.} with the \texttt{nullf} servo.
+ 
+ \begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Output of \texttt{ptp4l} running with the \texttt{nullf} servo: the frequency correction stays at +0, so the offset keeps growing}, label={lst:ptp4l-nullf}]
+     $ sudo ./ptp4l -m -q --ptp_minor_version 0 -i <interface> --clock_servo nullf
+diff --git a/content/results.tex b/content/results.tex
+index 65264d5..af1cd83 100644
+--- a/content/results.tex
++++ b/content/results.tex
+@@ -31,7 +31,7 @@ same run as
+     e_\mathrm{model}(t) = e_\mathrm{frozen}(t) + \int_{t_0}^{t} \bigl(m(\tau) - m(t_0)\bigr)\,\mathrm{d}\tau,
+     \label{eq:counterfactual}
+ \end{equation}
+-where $t_0$ is the start of holdover\todo{Ide több magyarázat kell, szerintem értem, hogy mit szeretnél mondani, de ebbe megint benne volt, hogy tudom, hogy kb. mit kellene látnom.}. In frozen holdover, the PHC runs
++where $t_0$ is the start of holdover. In frozen holdover, the PHC runs
+ with the constant frequency correction $\bar{f}_\mathrm{PI}$, and
+ $e_\mathrm{frozen}(t)$ is the time error measured by \texttt{ptp4l}. With the
+ model on, the frequency correction would also follow the model output $m(t)$.
+@@ -142,7 +142,7 @@ together with the improvement ratio at 1200\,s.
+         area marks the time after the fan setting changed, the dotted line the
+         100\,\textmu s level.}
+     \label{fig:holdover-main}
+-\end{figure}\todo{Szép ábrák! :)}
++\end{figure}
+ 
+ \begin{figure}[H]
+     \centering
+@@ -151,7 +151,7 @@ together with the improvement ratio at 1200\,s.
+         $\pm2\sigma$, and $\pm3\sigma$ bands over the 5~runs of each case. Note the
+         different vertical scales of the frozen and the model panels.}
+     \label{fig:holdover-sigma}
+-\end{figure}\todo{Szép, igényes ábrák! :) Lehet, hogy célszerűbb lenne ``\textit{time since the switch\underline{over}/time spent in holdover}''-t írni, egy kicsit sokmindent jelenthet a \textit{switch} szó, különösen hálózatos környezetben}
++\end{figure}
+ 
+ \begin{table}[H]
+     \centering
+@@ -180,7 +180,7 @@ With the model active, none of the 20 runs reached 100\,\textmu s during the
+ 
+ \begin{table}[H]
+     \centering
+-    \caption{Median time from the start of holdover \hl{until the time error first exceeds} 100\,\textmu s
++    \caption{Median time from the start of holdover until the time error first exceeds 100\,\textmu s
+         and 1\,ms, across all 40 runs of both campaigns (5 runs per case)}\label{tab:holdover-thresh}
+     \renewcommand{\arraystretch}{1.2}
+     \begin{tabularx}{\textwidth}{l r r L}
+@@ -292,8 +292,8 @@ included.
+     \label{fig:latency-ccdf}
+ \end{figure}
+ 
+-The 1\,Hz timer woke XOD up on average \hl{109\,\textmu s after its scheduled
+-    time} (p99 166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out
++The 1\,Hz timer woke XOD up on average 109\,\textmu s after its scheduled
++    time (p99 166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out
+ of 33\,851 ticks. Across all runs, XOD used 0.050--0.066\,\% of one CPU core and
+ 2.3--2.4\,MB of resident memory, satisfying requirement~N4.
+ 
+diff --git a/content/xod.tex b/content/xod.tex
+index 3ce697d..43fbbc6 100644
+--- a/content/xod.tex
++++ b/content/xod.tex
+@@ -65,14 +65,14 @@ The state machine of XOD has three states (Figure~\ref{fig:spec-fsm}). ACQUIRE
+ and LOCKED follow from F2, which requires XOD to distinguish acquisition from
+ locked operation; the third state, HOLDOVER, is the most important one and
+ follows from F3. The state machine reacts to two events, a PTP sample and the
+-1\,Hz tick; forced holdover is switched by signals. In the figure and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
++1\,Hz tick; forced holdover is switched by signals. In the figure\todo{Ábraszámozás!} and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
+ 
+ \begin{figure}[H]
+     \centering
+     \input{figures/fsm_tikz.tex}
+     \caption{State diagram of XOD. Inside each state, the frequency correction $f$ written to the PHC is shown; the edges show the events and conditions of the transitions.}
+     \label{fig:spec-fsm}
+-\end{figure}\todo{Szép ábra ismét! :) Adj magyarázatot az egyes változókhoz, később pl.: $m$-et, $u_\mathrm{PI}$-t úgy használod, hogy nincs bevezetve, hogy mit is jelentenek.}
++\end{figure}
+ 
+ \begin{description}
+     \item[ACQUIRE] XOD starts in this state and returns to it whenever the lock is
+@@ -209,7 +209,7 @@ in Table~\ref{tab:spec-fds}.
+         UDS socket & the connection to \texttt{ptp4l} & \texttt{ptp4l} sends a message (normally once per second) & the TIME\_STATUS\_NP message with the offset \\
+         \bottomrule
+     \end{tabularx}
+-\end{table}
++\end{table}\todo{Már tegnap is gondolkodtam raj-ta, aztán nem írtam le, de most mégis megemlítem: ha a \texttt{signalfd, linuxptp stb. monospaceddel van szedve}, akkor a többi \texttt{enum} és \texttt{macro} is legyen vele konzisztens (pl.: \texttt{SIGINT, TIME\_STATUS\_NP stb.})}
+ 
+ Every time XOD wakes up, it handles one or more of the tasks shown in
+ Figure~\ref{fig:spec-loop}. A signal is handled either by shutting down on
+@@ -304,7 +304,7 @@ gives an overview of these interfaces.
+         \qquad
+         y(k) = \sum_{i} p_i\, x(k)^i
+         \label{eq:hw-model}
+-    \end{equation}
++    \end{equation}\todo{Az $y(k)$ nem lett bevezetve, max. rájönni lehet a szövegkörnyezetből.}
+     
+     \item[Configuration, signals and CSV log] Default settings are set at
+     compile time in \texttt{config.h}, while the command line currently accepts
