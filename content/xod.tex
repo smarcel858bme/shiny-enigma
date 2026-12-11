@@ -65,7 +65,7 @@ The state machine of XOD has three states (Figure~\ref{fig:spec-fsm}). ACQUIRE
 and LOCKED follow from F2, which requires XOD to distinguish acquisition from
 locked operation; the third state, HOLDOVER, is the most important one and
 follows from F3. The state machine reacts to two events, a PTP sample and the
-1\,Hz tick; forced holdover is switched by signals. In Figure~\ref{fig:spec-fsm}\todo{Ábraszámozás!} and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
+1\,Hz tick; forced holdover is switched by signals. In Figure~\ref{fig:spec-fsm} and in the rest of this chapter, $x$ denotes the offset reported by \texttt{ptp4l}, $u_\mathrm{PI}$ the output of the PI controller, $m$ the output of the temperature model (the frequency correction predicted from the oscillator temperature $T_\mathrm{osc}$), $\bar f_\mathrm{PI}$ the exponential average of $u_\mathrm{PI}$, and $f$ the frequency correction written to the PHC; all frequencies are in ppb.
 
 \begin{figure}[H]
     \centering
@@ -209,7 +209,7 @@ in Table~\ref{tab:spec-fds}.
         UDS socket & the connection to \texttt{ptp4l} & \texttt{ptp4l} sends a message (normally once per second) & the \texttt{TIME\_STATUS\_NP} message with the offset \\
         \bottomrule
     \end{tabularx}
-\end{table}\todo{Már tegnap is gondolkodtam raj-ta, aztán nem írtam le, de most mégis megemlítem: ha a \texttt{signalfd, linuxptp stb. monospaceddel van szedve}, akkor a többi \texttt{enum} és \texttt{macro} is legyen vele konzisztens (pl.: \texttt{SIGINT, TIME\_STATUS\_NP stb.})}
+\end{table}
 
 Every time XOD wakes up, it handles one or more of the tasks shown in
 Figure~\ref{fig:spec-loop}. A signal is handled either by shutting down on
@@ -304,7 +304,7 @@ gives an overview of these interfaces.
         \qquad
         y(k) = \sum_{i} p_i\, x(k)^i
         \label{eq:hw-model}
-    \end{equation}\todo{Az $y(k)$ nem lett bevezetve, max. rájönni lehet a szövegkörnyezetből.}
+    \end{equation}
     where $x(k)$ is the output of the linear block (Figure~\ref{fig:wiener}), and $y(k)$ is the output of the model, the predicted frequency correction, which is used as $m$.
     
     \item[Configuration, signals and CSV log] Default settings are set at
@@ -365,12 +365,12 @@ typedef struct {
     int     step;       /* step the PHC by step_ns   */
     int64_t step_ns;
 } fsm_action;
-\end{lstlisting}\todo{Nem tudom, hogy mennyire szándékos, de benn maradt némi whitespace minden sor előtt.}
+\end{lstlisting}
 
 The serial communication (\texttt{sensor.c}), the NTC temperature conversion
 (\texttt{lin\_temp.c}), and the moving average (\texttt{movavg.c}) were taken
 from my previous project laboratory work, as they were already tested with the
-same thermometer board. Because of the modular structure\todo{\textit{modular structure/modular architecture etc.}}, using a different
+same thermometer board. Because of the modular structure, using a different
 sensor later only requires replacing \texttt{sensor.c} and
 \texttt{lin\_temp.c}, while using a different oscillator only needs a new model
 file.
@@ -380,7 +380,7 @@ file.
 Since XOD runs as a background daemon, errors are handled differently depending
 on whether they happen during start-up or in the main loop:
 \begin{description}
-    \item[Start-up errors] If\todo{\textit{(up)on/during the process of opening.../in the progress of opening...}} an error occurs upon opening the PHC, binding the
+    \item[Start-up errors] If an error occurs upon opening the PHC, binding the
     UDS socket, connecting to the temperature sensor, or parsing the model file, XOD
     logs an error message to \texttt{stderr}, closes what was already opened,
     and exits with a non-zero status. Running without a valid clock or model
