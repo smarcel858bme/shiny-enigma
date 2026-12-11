@@ -48,7 +48,7 @@ During the measurements, \texttt{ptp4l} only serves as a measurement tool: it re
 \section{Temperature sensing}
 \label{sec:temp-sensing}
 
-The simplest solution would be to use the temperature sensor that is already built into the network card. The copper layers of a multilayer PCB conduct heat very well, so the connection between the temperature of the E810 controller and the oscillator could be described with a \todo{Szerintem nem feltétlen kell megemlíteni, hogy ez egy dinamikus termikus rendszer, mert utána ezt az információt sehol sem használod. Ha nem így van, csak én siklottam át valamin, akkor, persze, szólj.}thermal model. However, the value provided by the firmware of the card is an integer, so its resolution is not high enough. To understand the problem, the source code of the \texttt{ice} driver of the Linux kernel was examined~\cite{iceDriver}.
+The simplest solution would be to use the temperature sensor that is already built into the network card. The copper layers of a multilayer PCB conduct heat very well, so the connection between the temperature of the E810 controller and the oscillator could be described with a thermal model. However, the value provided by the firmware of the card is an integer, so its resolution is not high enough. To understand the problem, the source code of the \texttt{ice} driver of the Linux kernel was examined~\cite{iceDriver}.
 
 The driver requests the reading of the internal sensor of the E810 controller from the firmware, and converts it to the millidegree format expected by the Linux kernel with the following macro:
 
