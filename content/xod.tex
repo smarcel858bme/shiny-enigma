@@ -358,13 +358,13 @@ the actual \texttt{clock\_adjtime()} call on the PHC. Together with
 \texttt{ptp\_msg}, which encodes and decodes the PTPv2 management messages in
 pure C without sockets, this makes the whole control logic easy to unit-test.
 
-\begin{lstlisting}[language=C, aboveskip=3.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Action returned by \texttt{fsm\_handle()}}, label={lst:fsm-action}]
-    typedef struct {
-        int     set_freq;   /* write freq_ppb to the PHC */
-        double  freq_ppb;
-        int     step;       /* step the PHC by step_ns   */
-        int64_t step_ns;
-    } fsm_action;
+\begin{lstlisting}[language=C, aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Action returned by \texttt{fsm\_handle()}}, label={lst:fsm-action}]
+typedef struct {
+    int     set_freq;   /* write freq_ppb to the PHC */
+    double  freq_ppb;
+    int     step;       /* step the PHC by step_ns   */
+    int64_t step_ns;
+} fsm_action;
 \end{lstlisting}\todo{Nem tudom, hogy mennyire szándékos, de benn maradt némi whitespace minden sor előtt.}
 
 The serial communication (\texttt{sensor.c}), the NTC temperature conversion

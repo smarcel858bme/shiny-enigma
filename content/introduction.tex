@@ -62,28 +62,28 @@ Once $\theta$ is determined, the PHC can be disciplined accordingly, steering it
 An implementation of the IEEE 1588 protocol for Linux devices is the \texttt{linuxptp} software bundle, which is widely used, open source and well maintained~\cite{linuxptp}. XOD depends on \texttt{ptp4l}, since it gets the offset values through a Unix domain socket (UDS) and applies the frequency correction based on that value in normal operation. This is possible because \texttt{ptp4l} offers a management interface on this socket, which the \texttt{pmc} program of the bundle uses to communicate with it. However, \texttt{linuxptp} is licensed under the GPL: if XOD reused any of its source code, for example the message handling of \texttt{pmc}, XOD would also have to be published under the GPL. Communicating with a running \texttt{ptp4l} through its socket is generally not considered to create a derivative work; only reusing its code is. Since I intended to publish XOD under the more permissive MIT licence, I wrote the encoding and decoding of the management messages myself, without using any code from \texttt{linuxptp} (Section~\ref{sec:spec-if}). Apart from this separation in the source code, the two programs work closely together, and to use XOD it is crucial to understand some parameters of \texttt{ptp4l}, such as the servo. \texttt{ptp4l} can be started with multiple servos, but in this case \texttt{--clock\_servo nullf} is required, since it does not apply any correction to the PHC of the interface it is running on, so XOD is free to control it~\cite{ptp4lman}. Essentially, \texttt{ptp4l} serves as a measurement device, since it already implements all the IEEE 1588 messages. An example of the output of \texttt{ptp4l} with the \texttt{nullf} servo is shown in Listing~\ref{lst:ptp4l-nullf}\todo{Ide jöjjön igye hivatkozás a logra, nem véletlenül van neki sorszáma.}.
 
 \begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Output of \texttt{ptp4l} running with the \texttt{nullf} servo: the frequency correction stays at +0, so the offset keeps growing}, label={lst:ptp4l-nullf}]
-    $ sudo ./ptp4l -m -q --ptp_minor_version 0 -i <interface> --clock_servo nullf
-    ptp4l[10303857.586]: master offset         84 s0 freq      +0 path delay        46
-    ptp4l[10303858.586]: master offset         98 s0 freq      +0 path delay        46
-    ptp4l[10303859.586]: master offset         96 s0 freq      +0 path delay        47
-    ptp4l[10303860.586]: master offset        119 s0 freq      +0 path delay        41
-    ptp4l[10303861.586]: master offset        134 s0 freq      +0 path delay        40
-    ptp4l[10303862.586]: master offset        157 s0 freq      +0 path delay        40
+$ sudo ./ptp4l -m -q --ptp_minor_version 0 -i <interface> --clock_servo nullf
+ptp4l[10303857.586]: master offset         84 s0 freq      +0 path delay        46
+ptp4l[10303858.586]: master offset         98 s0 freq      +0 path delay        46
+ptp4l[10303859.586]: master offset         96 s0 freq      +0 path delay        47
+ptp4l[10303860.586]: master offset        119 s0 freq      +0 path delay        41
+ptp4l[10303861.586]: master offset        134 s0 freq      +0 path delay        40
+ptp4l[10303862.586]: master offset        157 s0 freq      +0 path delay        40
 \end{lstlisting}
 
 As Listing~\ref{lst:ptp4l-nullf} shows, the frequency correction is +0, but the offset values are available and increasing (only the change matters, not the sign). This means the two clocks are drifting apart from each other. This is the problem time synchronisation is meant to solve. The last thing worth mentioning about \texttt{ptp4l} is the \texttt{first\_step\_threshold} parameter: if the clock of the slave is more than 20\,\textmu s away from the grandmaster (default value), \texttt{ptp4l} steps the clock instead of adjusting its frequency.
 
 \noindent\begin{minipage}{\linewidth}
     \begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\scriptsize\ttfamily, caption={Start-up of \texttt{ptp4l} with the default PI servo: the clock is stepped (s1), then the servo locks (s2) and adjusts the frequency}, label={lst:ptp4l-pi}]
-        $ sudo ./ptp4l -m -q --ptp_minor_version 0 -i <interface>
-        ptp4l[10303837.587]: selected best master clock 0050c2.fffe.d28dfc
-        ptp4l[10303837.588]: port 1 (<interface>): LISTENING to UNCALIBRATED on RS_SLAVE
-        ptp4l[10303839.585]: master offset     508769 s0 freq   -8024 path delay        76
-        ptp4l[10303840.586]: master offset     508715 s1 freq   -8078 path delay        76
-        ptp4l[10303841.585]: master offset        -12 s2 freq   -8090 path delay        76
-        ptp4l[10303841.585]: port 1 (<interface>): UNCALIBRATED to SLAVE on MASTER_CLOCK_SELECTED
-        ptp4l[10303842.585]: master offset         12 s2 freq   -8070 path delay        58
-        ptp4l[10303843.585]: master offset         11 s2 freq   -8067 path delay        45
+$ sudo ./ptp4l -m -q --ptp_minor_version 0 -i <interface>
+ptp4l[10303837.587]: selected best master clock 0050c2.fffe.d28dfc
+ptp4l[10303837.588]: port 1 (<interface>): LISTENING to UNCALIBRATED on RS_SLAVE
+ptp4l[10303839.585]: master offset     508769 s0 freq   -8024 path delay        76
+ptp4l[10303840.586]: master offset     508715 s1 freq   -8078 path delay        76
+ptp4l[10303841.585]: master offset        -12 s2 freq   -8090 path delay        76
+ptp4l[10303841.585]: port 1 (<interface>): UNCALIBRATED to SLAVE on MASTER_CLOCK_SELECTED
+ptp4l[10303842.585]: master offset         12 s2 freq   -8070 path delay        58
+ptp4l[10303843.585]: master offset         11 s2 freq   -8067 path delay        45
     \end{lstlisting}
 \end{minipage}
 Listing~\ref{lst:ptp4l-pi} shows the stepping of the PHC, starting with an offset of over 508\,\textmu s. \texttt{ptp4l} switches from s0 (unlocked) to s1 (jump), steps the clock, then goes to s2 (locked) and continues the control by adjusting the frequency.

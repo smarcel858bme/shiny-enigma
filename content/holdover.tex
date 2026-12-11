@@ -53,7 +53,7 @@ The simplest solution would be to use the temperature sensor that is already bui
 The driver requests the reading of the internal sensor of the E810 controller from the firmware, and converts it to the millidegree format expected by the Linux kernel with the following macro:
 
 \begin{lstlisting}[aboveskip=1.5em, belowskip=1.5em, basicstyle=\footnotesize\ttfamily, caption={Conversion of the temperature reading in the \texttt{ice} driver}, label={lst:ice-temp}]
-    #define TEMP_FROM_REG(reg) ((reg) * 1000)
+#define TEMP_FROM_REG(reg) ((reg) * 1000)
 \end{lstlisting}
 
 Since the macro only multiplies the integer value from the firmware by 1000 (for example, 42\,\textdegree C becomes 42000), the millidegree resolution is just apparent. The value changes in steps of 1\,\textdegree C. This can be seen in Figure~\ref{fig:ice-vs-ntc}: while the NTC follows the temperature smoothly, the built-in sensor changes in 1\,\textdegree C steps and often jumps back and forth between two values.
