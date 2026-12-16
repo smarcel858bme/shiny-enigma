@@ -1,4 +1,4 @@
-\chapter{XOD}\label{ch:xod}
+\chapter{XOD: Crystal Oscillator Daemon}\label{ch:xod}
 
 This chapter describes the Crystal Oscillator Daemon (XOD): the requirements it has to
 meet (Section~\ref{sec:spec-req}), the state machine
@@ -86,6 +86,7 @@ follows from F3. The state machine reacts to two events, a PTP sample and the
     $f = \bar f_\mathrm{PI} + m$, where $\bar f_\mathrm{PI}$ is the exponential
     average of the PI output collected in LOCKED.
 \end{description}
+\clearpage
 The transitions are listed in Table~\ref{tab:spec-fsm}.
 \begin{table}[H]
     \centering
@@ -374,8 +375,8 @@ same thermometer board. Because of the modular structure, using a different
 sensor later only requires replacing \texttt{sensor.c} and
 \texttt{lin\_temp.c}, while using a different oscillator only needs a new model
 file.
-
-\section{Error handling and timing measurements}\label{sec:impl-details}
+\clearpage
+\section{Operation characteristics}\label{sec:impl-details}
 
 Since XOD runs as a background daemon, errors are handled differently depending
 on whether they happen during start-up or in the main loop:
@@ -498,11 +499,11 @@ The example shows that if the PTP samples are lost right after the first three g
     \end{tabularx}
 \end{table}
 
-\section{Publication}\label{sec:impl-pub}
+\section{Project repository}\label{sec:impl-pub}
 
-The source code of XOD will be published in the repository \url{https://github.com/smarcel858bme/xod} under the permissive MIT licence, together with the tests, the model files, the measurement scripts and the documentation. Because the PTPv2 management encoder and decoder in \texttt{ptp\_msg} were written from scratch without copying code from \texttt{linuxptp}, XOD contains no GPL-licensed code, so it can be published under a licence of my choice.
+The source code of XOD is published under the permissive MIT licence in a public repository (Appendix~\ref{app:source}), together with the tests, the model files, the measurement scripts and the documentation. Because the PTPv2 management encoder and decoder in \texttt{ptp\_msg} were written from scratch without copying code from \texttt{linuxptp}, XOD contains no GPL-licensed code, so it can be published under a licence of my choice.
 
-The repository will have the following top-level layout:
+The repository has the following top-level layout:
 \begin{itemize}
     \item \texttt{src/}: C source and header files of the daemon (\texttt{core/}, \texttt{io/}, \texttt{util/}, \texttt{xod.c}, and \texttt{config.h});
     \item \texttt{tests/}: unit tests, hardware test programs, and \texttt{run\_tests.sh};

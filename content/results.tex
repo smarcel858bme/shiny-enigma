@@ -1,4 +1,4 @@
-\chapter{Measurements and results}\label{ch:results}
+\chapter{Measurements and evaluation}\label{ch:results}
 
 This chapter presents the measurement results obtained with XOD. It describes
 the measurement method (Section~\ref{sec:meas-method}) and the two automated
@@ -134,25 +134,6 @@ the mean and the $\pm1\sigma$, $\pm2\sigma$, and $\pm3\sigma$ bands over time,
 and Table~\ref{tab:holdover} gives the RMS time error at 500\,s and 1200\,s,
 together with the improvement ratio at 1200\,s.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig_holdover_main.pdf}
-    \caption{RMS holdover time error over the 5~runs of each case, frozen
-        frequency vs.\ temperature model, for the four fan profiles. The grey
-        area marks the time after the fan setting changed, the dotted line the
-        100\,\textmu s level.}
-    \label{fig:holdover-main}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{figures/fig_holdover_sigma.pdf}
-    \caption{Mean holdover time error (black line) and its $\pm1\sigma$,
-        $\pm2\sigma$, and $\pm3\sigma$ bands over the 5~runs of each case. Note the
-        different vertical scales of the frozen and the model panels.}
-    \label{fig:holdover-sigma}
-\end{figure}
-
 \begin{table}[H]
     \centering
     \caption{Holdover time error, RMS over the 5~runs of a case [\textmu s], both campaigns}\label{tab:holdover}
@@ -170,6 +151,31 @@ error stops growing once the fan turns off and the temperature returns to its
 starting value, leaving a plateau around 560\,\textmu s: the frequency
 recovers, but the accumulated phase error remains. With the model active, only
 a small bump appears when the temperature turns around.
+
+\clearpage
+\vspace*{\fill}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_holdover_main.pdf}
+    \caption{RMS holdover time error over the 5~runs of each case, frozen
+        frequency vs.\ temperature model, for the four fan profiles. The grey
+        area marks the time after the fan setting changed, the dotted line the
+        100\,\textmu s level.}
+    \label{fig:holdover-main}
+\end{figure}
+\vspace*{\fill}
+\clearpage
+\vspace*{\fill}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig_holdover_sigma.pdf}
+    \caption{Mean holdover time error (black line) and its $\pm1\sigma$,
+        $\pm2\sigma$, and $\pm3\sigma$ bands over the 5~runs of each case. Note the
+        different vertical scales of the frozen and the model panels.}
+    \label{fig:holdover-sigma}
+\end{figure}
+\vspace*{\fill}
+\clearpage
 
 To evaluate how long the clock stays within a given time-error bound,
 Table~\ref{tab:holdover-thresh} uses the same 40 runs. In frozen holdover, the
@@ -221,6 +227,7 @@ vs.\ 35.5\,\textmu s). The \texttt{cool80} difference between the two dates
 (13.6 vs.\ 31.4\,\textmu s) has no such clear cause; with two or three runs per
 case, no finer comparison between the two dates can be made.
 
+\clearpage
 \section{Operating parameters}\label{sec:res-ops}
 
 Besides holdover accuracy, the measurements also show how fast XOD locks, how
@@ -297,7 +304,7 @@ time (p99 166\,\textmu s, maximum 188\,\textmu s), with zero missed ticks out
 of 33\,851 ticks. Across all runs, XOD used 0.050--0.066\,\% of one CPU core and
 2.3--2.4\,MB of resident memory, satisfying requirement~N4.
 
-\section{Threats to validity}\label{sec:res-threats}
+\section{Validity and limitations}\label{sec:res-threats}
 
 Several limitations apply to the measurements in this chapter and should be
 kept in mind when interpreting the results:
@@ -365,7 +372,7 @@ Section~\ref{sec:spec-req}.
         F5 & met & model loaded from a \texttt{key = value} file; \texttt{test\_modelfile} \\ \addlinespace
         F6 & met & 40 automated runs and the identification run with CSV log, forced holdover, and \texttt{-m}/\texttt{-o} (Section~\ref{sec:meas-method}) \\ \addlinespace
         F7 & met & every run stopped with \texttt{SIGTERM} without errors \\ \addlinespace
-        N1 & met & no \texttt{linuxptp} code; to be published under the MIT licence (Section~\ref{sec:impl-pub}) \\ \addlinespace
+        N1 & met & no \texttt{linuxptp} code; published under the MIT licence (Section~\ref{sec:impl-pub}) \\ \addlinespace
         N2 & met & single thread, \texttt{signalfd} instead of signal handlers (Section~\ref{sec:spec-loop}) \\ \addlinespace
         N3 & met & 0 missed ticks of 33\,851, tick delay max 188\,\textmu s, ticks continued without PTP samples \\ \addlinespace
         N4 & met & CPU 0.050--0.066\,\%, memory 2.3--2.4\,MB \\ \addlinespace
